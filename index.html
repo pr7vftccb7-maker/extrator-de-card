@@ -1053,6 +1053,10 @@
         </div>
 
         <div class="box-auto-backup">
+            <h3 style="margin-bottom: 12px; color: #ff9500; font-size: 15px;">📄 Backup TXT de Contas</h3>
+            <p class="instrucoes">Exporta contas <strong>Assinada</strong>, <strong>Premium</strong> e <strong>Anúncios</strong> (somente Anúncios já usados):</p>
+            <button class="btn-processar" id="btnBackupTxtEmails" style="background-color: #ff9500; margin-top: 5px; margin-bottom: 20px;">📄 Baixar Backup TXT (Assinadas / Premium / Anúncios Usados)</button>
+
             <h3 style="margin-bottom: 12px; color: #007aff; font-size: 15px;">🤖 Bot do Telegram</h3>
             <div class="campo-backup-group">
                 <label>Token do Bot:</label>
@@ -1511,11 +1515,81 @@
         BancoDB.set(CHAVES.configBackup, cfg);
     }
 
+    function obterSenhaEfetivaEmail(item) {
+        if (appState.emails.senhaPadrao) return appState.emails.senhaPadrao;
+        let senha = (item.secundario || '').trim();
+        if ((!senha || senha === '-') && item.textoCompleto) {
+            const partes = item.textoCompleto.split(/[:|]/);
+            if (partes.length > 1) {
+                const extra = partes.slice(1).join(':').trim();
+                if (extra) senha = extra;
+            }
+        }
+        return senha;
+    }
+
+    function exportarBackupTxtEmails() {
+        const vistos = new Set();
+        const linhas = [];
+
+        appState.emails.lotes.forEach(lote => {
+            if (!lote.itens) return;
+            lote.itens.forEach(item => {
+                const email = (item.principal || '').trim();
+                if (!email) return;
+                const chave = email.toLowerCase();
+                if (vistos.has(chave)) return;
+
+                const st = appState.emails.status[chave] || item.status || '';
+                const idU = `item_emails_${lote.idLote}_${item.idItem}`;
+                const foiUsado = appState.emails.usados.includes(idU);
+
+                const elegivel =
+                    st === 'assinada' ||
+                    st === 'premium' ||
+                    (st === 'anuncios' && foiUsado);
+
+                if (!elegivel) return;
+                vistos.add(chave);
+
+                const senha = obterSenhaEfetivaEmail(item);
+                let delimitador = ':';
+                if (item.textoCompleto && item.textoCompleto.includes('|') && !item.textoCompleto.includes(':')) {
+                    delimitador = '|';
+                }
+
+                const linhaFinal = (senha && senha !== '-')
+                    ? `${email}${delimitador}${senha}`
+                    : (item.textoCompleto || email);
+
+                linhas.push(linhaFinal);
+            });
+        });
+
+        if (linhas.length === 0) {
+            alert('⚠️ Nenhuma conta encontrada com os critérios (Assinada, Premium ou Anúncios já usados).');
+            return;
+        }
+
+        const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bklogins_assinadas_premium_anuncios_usados_${gerarDataHoraFormatada().replace(/[^\w]/g, '-')}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        mostrarStatus(`✅ ${linhas.length} conta(s) exportadas em TXT!`);
+    }
+
     function configurarEventosGerais() {
         document.getElementById('nav-btn-cards').onclick = () => mudarAba('cards');
         document.getElementById('nav-btn-emails').onclick = () => mudarAba('emails');
         document.getElementById('nav-btn-dados').onclick = () => mudarAba('dados');
         document.getElementById('nav-btn-config').onclick = () => mudarAba('config');
+
+        document.getElementById('btnBackupTxtEmails').onclick = exportarBackupTxtEmails;
 
         document.getElementById('btnEsvaziarLixeira').onclick = () => {
             if (appState.lixeira.length === 0) return;
