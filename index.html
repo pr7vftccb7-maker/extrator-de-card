@@ -288,13 +288,19 @@
             padding-left: 10px;
         }
 
-        .card-pasta-assinadas, .box-auto-backup, .box-lixeira, .box-arquivados {
+        .card-pasta-assinadas, .box-auto-backup, .box-lixeira, .box-arquivados, .box-queimadas {
             margin-top: 20px;
             background: #1a1a1a;
             border: 2px solid #34c759;
             border-radius: 10px;
             overflow: hidden;
             box-shadow: 0 4px 18px rgba(52, 199, 89, 0.15);
+        }
+        .box-queimadas {
+            border-color: #ff3b30;
+            box-shadow: 0 4px 18px rgba(255, 59, 48, 0.15);
+            padding: 16px;
+            margin-bottom: 20px;
         }
         .box-auto-backup {
             border-color: #007aff;
@@ -864,6 +870,37 @@
             font-weight: 800;
             cursor: pointer;
         }
+        .textarea-queimadas-salvas {
+            width: 100%;
+            height: 120px;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-size: 12px;
+            background-color: #121212;
+            color: #ff9f9a;
+            font-family: monospace;
+            user-select: text;
+            margin-top: 8px;
+        }
+        .grupo-botoes-queimadas {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .grupo-botoes-queimadas button {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            text-transform: uppercase;
+        }
     </style>
 </head>
 <body>
@@ -1062,6 +1099,25 @@
             <div class="badge-sub">GERENCIADOR PRO</div>
         </div>
 
+        <div class="box-queimadas">
+            <h3 style="margin-bottom: 10px; color: #ff3b30; font-size: 15px; display:flex; justify-content:space-between; align-items:center;">
+                <span>🔥 Retirar Contas Queimadas</span>
+                <span class="qtd-badge" id="qtdQueimadasSalvas" style="background:#ff3b30;">0</span>
+            </h3>
+            <p class="instrucoes">Cole a lista <code>email:senha</code> para remover das listas de e-mail (e também remover contas marcadas como <strong>Queimada</strong>):</p>
+            <textarea id="entradaQueimadasLista" placeholder="Cole aqui os e-mails queimados (email:senha ou só email)..."></textarea>
+            <button class="btn-processar" id="btnProcessarQueimadas" style="background-color: #ff3b30;">🔥 Retirar e Salvar Queimadas</button>
+
+            <div style="margin-top: 14px;">
+                <label style="font-size: 12px; font-weight: 700; color: #ccc;">Contas Queimadas Salvas:</label>
+                <textarea id="listaQueimadasSalvasTxt" class="textarea-queimadas-salvas" readonly placeholder="Nenhuma conta queimada salva ainda..."></textarea>
+                <div class="grupo-botoes-queimadas">
+                    <button id="btnExportarQueimadasTxt" style="background-color: #34c759; color: #fff;">📄 Baixar TXT Queimadas</button>
+                    <button id="btnLimparQueimadasSalvas" style="background-color: #333; color: #ff9f9a; border: 1px solid #ff3b30;">🗑️ Limpar Salvas</button>
+                </div>
+            </div>
+        </div>
+
         <div class="box-arquivados">
             <h3 style="margin-bottom: 12px; color: #a855f7; font-size: 15px;">📦 Lotes Arquivados</h3>
             <div id="listaArquivados" style="max-height: 220px; overflow-y: auto;"></div>
@@ -1155,6 +1211,7 @@
         dados: { lotes: 'lotes_dados_geral', usados: 'botoes_usados_dados_geral', abertos: 'lotes_abertos_dados_geral', ocultar: 'filtro_ocultar_dados_geral', ultimo: 'ultimo_copiado_dados_geral' },
         lixeira: 'lixeira_sistema_v1',
         arquivados: 'arquivados_sistema_v1',
+        queimadasSalvas: 'queimadas_salvas_v17_7',
         abaAtiva: 'aba_ativa_v10',
         configBackup: 'config_autobackup_v16'
     };
@@ -1173,7 +1230,7 @@
         cards: { lotes: [], usados: [], abertos: [], ocultar: false, filtroStatus: 'todos', ultimo: null },
         emails: { lotes: [], usados: [], abertos: [], filtroAtual: 'todos', status: {}, statusData: {}, ultimo: null, senhaPadrao: '', pastaAberta: false },
         dados: { lotes: [], usados: [], abertos: [], ocultar: false, ultimo: null },
-        lixeira: [], arquivados: [], abaAtiva: 'cards'
+        lixeira: [], arquivados: [], queimadasSalvas: [], abaAtiva: 'cards'
     };
 
     let modoSelecaoAtivo = false;
@@ -1193,7 +1250,7 @@
                     CHAVES.cards.lotes, CHAVES.cards.usados, CHAVES.cards.abertos, CHAVES.cards.ocultar, CHAVES.cards.filtroStatus, CHAVES.cards.ultimo,
                     CHAVES.emails.lotes, CHAVES.emails.usados, CHAVES.emails.abertos, CHAVES.emails.filtroAtual, CHAVES.emails.status, CHAVES.emails.statusData, CHAVES.emails.ultimo, CHAVES.emails.senhaPadrao, CHAVES.emails.pastaAberta,
                     CHAVES.dados.lotes, CHAVES.dados.usados, CHAVES.dados.abertos, CHAVES.dados.ocultar, CHAVES.dados.ultimo,
-                    CHAVES.lixeira, CHAVES.arquivados, CHAVES.abaAtiva, CHAVES.configBackup
+                    CHAVES.lixeira, CHAVES.arquivados, CHAVES.queimadasSalvas, CHAVES.abaAtiva, CHAVES.configBackup
                 ];
                 
                 for (let k of chavesAll) {
@@ -1234,6 +1291,7 @@
 
             appState.lixeira = await BancoDB.get(CHAVES.lixeira) || [];
             appState.arquivados = await BancoDB.get(CHAVES.arquivados) || [];
+            appState.queimadasSalvas = await BancoDB.get(CHAVES.queimadasSalvas) || [];
             appState.abaAtiva = await BancoDB.get(CHAVES.abaAtiva) || 'cards';
 
             document.getElementById('loadingInicial').style.display = 'none';
@@ -1255,6 +1313,7 @@
             renderizarTodosLotes('dados');
             renderizarLixeira();
             renderizarArquivados();
+            renderizarQueimadasSalvas();
 
             if (appState.emails.pastaAberta) {
                 document.getElementById('cardPastaAssinadas').classList.add('aberto');
@@ -1358,6 +1417,169 @@
         appState.lixeira.unshift(obj);
         BancoDB.set(CHAVES.lixeira, appState.lixeira);
         renderizarLixeira();
+    }
+
+    function formatarLinhaEmail(email, senha, delimitador = ':') {
+        const s = (senha || '').trim();
+        if (s && s !== '-') return `${email.trim()}${delimitador}${s}`;
+        return email.trim();
+    }
+
+    function renderizarQueimadasSalvas() {
+        const areaTxt = document.getElementById('listaQueimadasSalvasTxt');
+        const badge = document.getElementById('qtdQueimadasSalvas');
+        const lista = Array.isArray(appState.queimadasSalvas) ? appState.queimadasSalvas : [];
+        if (badge) badge.innerText = lista.length;
+        if (areaTxt) {
+            areaTxt.value = lista.join('\n');
+        }
+    }
+
+    function salvarContasQueimadas(novasLinhas) {
+        if (!Array.isArray(appState.queimadasSalvas)) appState.queimadasSalvas = [];
+        const mapaEmails = new Map();
+
+        appState.queimadasSalvas.forEach(linha => {
+            const p = String(linha).split(/[:|]/);
+            const em = (p[0] || '').trim().toLowerCase();
+            if (em) mapaEmails.set(em, String(linha).trim());
+        });
+
+        novasLinhas.forEach(linha => {
+            const limpo = String(linha).trim();
+            if (!limpo) return;
+            const p = limpo.split(/[:|]/);
+            const em = (p[0] || '').trim().toLowerCase();
+            if (!em) return;
+            const anterior = mapaEmails.get(em);
+            const temSenhaNova = limpo.includes(':') || limpo.includes('|');
+            if (!anterior || temSenhaNova) {
+                mapaEmails.set(em, limpo);
+            }
+        });
+
+        appState.queimadasSalvas = Array.from(mapaEmails.values());
+        BancoDB.set(CHAVES.queimadasSalvas, appState.queimadasSalvas);
+        renderizarQueimadasSalvas();
+    }
+
+    function retirarContasQueimadas() {
+        const textarea = document.getElementById('entradaQueimadasLista');
+        const textoBruto = (textarea.value || '').trim();
+
+        const emailsDaLista = new Set();
+        const linhasDaLista = new Map();
+
+        if (textoBruto) {
+            textoBruto.split(/\r?\n/).forEach(linha => {
+                const l = linha.trim().replace(/^["\[{\s]+|[\]}"\s]+$/g, '');
+                if (!l) return;
+                const p = l.split(/[:|]/);
+                const email = (p[0] || '').trim();
+                if (!email) return;
+                const chave = email.toLowerCase();
+                emailsDaLista.add(chave);
+                const senha = p.slice(1).join(':').trim();
+                linhasDaLista.set(chave, formatarLinhaEmail(email, senha, l.includes('|') && !l.includes(':') ? '|' : ':'));
+            });
+        }
+
+        const emailsAlvo = new Set(emailsDaLista);
+        const coletadasParaSalvar = [];
+
+        linhasDaLista.forEach((linhaFmt, chave) => {
+            coletadasParaSalvar.push(linhaFmt);
+        });
+
+        appState.emails.lotes.forEach(lote => {
+            if (!lote.itens) return;
+            lote.itens.forEach(item => {
+                const email = (item.principal || '').trim();
+                if (!email) return;
+                const chave = email.toLowerCase();
+                const stAtual = appState.emails.status[chave] || item.status || '';
+                if (stAtual === 'queimada' || emailsDaLista.has(chave)) {
+                    emailsAlvo.add(chave);
+                    const senhaEfetiva = item.secundario && item.secundario !== '-' ? item.secundario : '';
+                    const fmt = item.textoCompleto || formatarLinhaEmail(email, senhaEfetiva, ':');
+                    coletadasParaSalvar.push(fmt);
+                }
+            });
+        });
+
+        Object.entries(appState.emails.status || {}).forEach(([chave, st]) => {
+            if (st === 'queimada') {
+                emailsAlvo.add(chave);
+                if (!linhasDaLista.has(chave)) {
+                    coletadasParaSalvar.push(chave);
+                }
+            }
+        });
+
+        if (emailsAlvo.size === 0) {
+            alert('⚠️ Cole uma lista de e-mails ou marque alguma conta como Queimada.');
+            return;
+        }
+
+        let removidosCount = 0;
+        appState.emails.lotes.forEach(lote => {
+            if (!lote.itens) return;
+            const antes = lote.itens.length;
+            lote.itens = lote.itens.filter(item => {
+                const chave = (item.principal || '').trim().toLowerCase();
+                if (emailsAlvo.has(chave)) {
+                    const idU = `item_emails_${lote.idLote}_${item.idItem}`;
+                    appState.emails.usados = appState.emails.usados.filter(id => id !== idU);
+                    return false;
+                }
+                return true;
+            });
+            removidosCount += (antes - lote.itens.length);
+        });
+
+        emailsAlvo.forEach(chave => {
+            delete appState.emails.status[chave];
+            if (appState.emails.statusData) delete appState.emails.statusData[chave];
+        });
+
+        reordenarEAtualizarLotes('emails');
+        salvarContasQueimadas(coletadasParaSalvar);
+        BancoDB.set(CHAVES.emails.lotes, appState.emails.lotes);
+        BancoDB.set(CHAVES.emails.usados, appState.emails.usados);
+        BancoDB.set(CHAVES.emails.status, appState.emails.status);
+        BancoDB.set(CHAVES.emails.statusData, appState.emails.statusData);
+
+        renderizarTodosLotes('emails');
+        textarea.value = '';
+        mostrarStatus(`🔥 ${removidosCount} removida(s) • ${appState.queimadasSalvas.length} salva(s)!`);
+    }
+
+    function exportarQueimadasTxt() {
+        const lista = Array.isArray(appState.queimadasSalvas) ? appState.queimadasSalvas : [];
+        if (lista.length === 0) {
+            alert('⚠️ Nenhuma conta queimada salva para exportar.');
+            return;
+        }
+        const blob = new Blob([lista.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bklogins_queimadas_${gerarDataHoraFormatada().replace(/[^\w]/g, '-')}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        mostrarStatus(`📄 ${lista.length} conta(s) queimada(s) exportadas em TXT!`);
+    }
+
+    function limparQueimadasSalvas() {
+        if (!appState.queimadasSalvas || appState.queimadasSalvas.length === 0) return;
+        mostrarModal('Limpar Queimadas Salvas', 'Deseja apagar a lista de contas queimadas salvas nesta aba?', () => {
+            appState.queimadasSalvas = [];
+            BancoDB.set(CHAVES.queimadasSalvas, []);
+            renderizarQueimadasSalvas();
+            mostrarStatus('Lista de queimadas limpa!');
+        });
     }
 
     function obterBinPrimeiroCard(lote) {
@@ -1611,6 +1833,10 @@
         document.getElementById('nav-btn-emails').onclick = () => mudarAba('emails');
         document.getElementById('nav-btn-dados').onclick = () => mudarAba('dados');
         document.getElementById('nav-btn-config').onclick = () => mudarAba('config');
+
+        document.getElementById('btnProcessarQueimadas').onclick = retirarContasQueimadas;
+        document.getElementById('btnExportarQueimadasTxt').onclick = exportarQueimadasTxt;
+        document.getElementById('btnLimparQueimadasSalvas').onclick = limparQueimadasSalvas;
 
         document.getElementById('btnBackupTxtEmails').onclick = exportarBackupTxtEmails;
 
@@ -2647,7 +2873,7 @@
     }
 
     function gerarglobaisBackupJSON() {
-        return JSON.stringify({ versao: '17.7', dataExportacao: new Date().toLocaleString('pt-BR'), cards: appState.cards, emails: appState.emails, dados: appState.dados, lixeira: appState.lixeira, arquivados: appState.arquivados }, null, 2);
+        return JSON.stringify({ versao: '17.7', dataExportacao: new Date().toLocaleString('pt-BR'), cards: appState.cards, emails: appState.emails, dados: appState.dados, lixeira: appState.lixeira, arquivados: appState.arquivados, queimadasSalvas: appState.queimadasSalvas }, null, 2);
     }
 
     function exportarBackup() {
@@ -2675,6 +2901,7 @@
                 appState.dados = { ...appState.dados, ...(data.dados || {}) };
                 appState.lixeira = data.lixeira || [];
                 appState.arquivados = data.arquivados || [];
+                appState.queimadasSalvas = data.queimadasSalvas || [];
 
                 await Promise.all([
                     BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes),
@@ -2687,14 +2914,15 @@
                     BancoDB.set(CHAVES.dados.lotes, appState.dados.lotes),
                     BancoDB.set(CHAVES.dados.usados, appState.dados.usados),
                     BancoDB.set(CHAVES.lixeira, appState.lixeira),
-                    BancoDB.set(CHAVES.arquivados, appState.arquivados)
+                    BancoDB.set(CHAVES.arquivados, appState.arquivados),
+                    BancoDB.set(CHAVES.queimadasSalvas, appState.queimadasSalvas)
                 ]);
 
                 atualizarBotaoFiltroVisual('cards');
                 atualizarBotaoFiltroVisual('emails');
                 atualizarBotaoFiltroVisual('dados');
                 renderizarTodosLotes('cards'); renderizarTodosLotes('emails'); renderizarTodosLotes('dados');
-                renderizarLixeira(); renderizarArquivados();
+                renderizarLixeira(); renderizarArquivados(); renderizarQueimadasSalvas();
                 alert('✅ Backup importado com sucesso!');
             } catch (err) { alert('❌ Erro ao ler ficheiro de backup.'); }
             event.target.value = '';
