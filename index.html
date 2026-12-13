@@ -141,6 +141,19 @@
             text-transform: uppercase;
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
+        .input-import-padrao {
+            flex: 1;
+            background-color: #2b2b2b;
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+            user-select: text;
+            font-family: monospace;
+        }
 
         textarea {
             width: 100%;
@@ -904,6 +917,11 @@
             <label for="modoMarcarLiveCards" class="label-modo">🟢 Marcar Cartões LIVE</label>
         </div>
 
+        <div class="box-status-import" id="boxPadraoCardImport">
+            <label for="inputPadraoCardImport">Padrão Val|CVV:</label>
+            <input type="text" id="inputPadraoCardImport" class="input-import-padrao" placeholder="Opcional ex: 10|30|789">
+        </div>
+
         <p class="instrucoes" id="instrucoesCards">Cole a mensagem/lista ou o arquivo .txt contendo os cartões:</p>
         <textarea id="entradaDadosCards" placeholder="Cole suas mensagens do Telegram/Discord ou listas de cartões aqui..."></textarea>
         <button class="btn-processar" id="btnImportarCards">Importar Cartões</button>
@@ -956,7 +974,12 @@
             </select>
         </div>
 
-        <p class="instrucoes">Cole a lista no formato <code>EMAIL:SENHA</code> ou <code>EMAIL|SENHA</code>:</p>
+        <div class="box-status-import">
+            <label for="inputPadraoSenhaImport">Senha Padrão:</label>
+            <input type="text" id="inputPadraoSenhaImport" class="input-import-padrao" placeholder="Opcional (se lista vier só email)">
+        </div>
+
+        <p class="instrucoes">Cole a lista no formato <code>EMAIL:SENHA</code>, <code>EMAIL|SENHA</code> ou apenas <code>EMAIL</code>:</p>
         <textarea id="entradaDadosEmails" placeholder="Cole seus emails/logins aqui..."></textarea>
         <button class="btn-processar" id="btnImportarEmails">Importar Emails</button>
 
@@ -1648,14 +1671,17 @@
                 const btn = document.getElementById('btnImportarCards');
                 const inst = document.getElementById('instrucoesCards');
                 const areaText = document.getElementById('entradaDadosCards');
+                const boxPadrao = document.getElementById('boxPadraoCardImport');
                 if (isLive) {
                     btn.innerText = '🟢 Marcar Cartões Como LIVE';
                     inst.innerHTML = 'Cole a lista de cartões LIVE (serão identificados pelos <strong>16 dígitos</strong>):';
                     areaText.placeholder = 'Cole seus cartões LIVE aqui...';
+                    if (boxPadrao) boxPadrao.style.display = 'none';
                 } else {
                     btn.innerText = 'Importar Cartões';
                     inst.innerHTML = 'Cole a mensagem/lista ou o arquivo .txt contendo os cartões:';
                     areaText.placeholder = 'Cole suas mensagens do Telegram/Discord ou listas de cartões aqui...';
+                    if (boxPadrao) boxPadrao.style.display = 'flex';
                 }
             });
         });
@@ -2024,14 +2050,46 @@
         return itens;
     }
 
-    function extrairCartoesDeTexto(texto) {
+    function parsePadraoCard(padraoStr) {
+        if (!padraoStr) return null;
+        const m = padraoStr.trim().match(/^(\d{1,2})\s*[|:\s/]\s*(\d{2,4})\s*[|:\s/]\s*(\d{3,4})$/);
+        if (!m) return null;
+        const mes = m[1].padStart(2, '0');
+        let ano = m[2];
+        if (ano.length === 2) ano = '20' + ano;
+        return { mes, ano, cvv: m[3] };
+    }
+
+    function extrairCartoesDeTexto(texto, padraoCard = null) {
         const resultados = [];
-        const regex = /(\b\d{15,16}\b)\s*[|:\s/]\s*(\d{1,2})\s*[|:\s/]\s*(\d{2,4})\s*[|:\s/]\s*(\d{3,4})/g;
+        const regexCompleto = /(\b\d{15,16}\b)\s*[|:\s/]\s*(\d{1,2})\s*[|:\s/]\s*(\d{2,4})\s*[|:\s/]\s*(\d{3,4})/g;
         let match;
-        while ((match = regex.exec(texto)) !== null) {
+        while ((match = regexCompleto.exec(texto)) !== null) {
             let ano = match[3];
             if (ano.length === 2) ano = '20' + ano;
-            resultados.push({ numero: match[1], mesAno: `${match[2].padStart(2, '0')}/${ano}`, cvv: match[4], original: `${match[1]}|${match[2].padStart(2, '0')}|${ano}|${match[4]}` });
+            resultados.push({
+                numero: match[1],
+                mesAno: `${match[2].padStart(2, '0')}/${ano}`,
+                cvv: match[4],
+                original: `${match[1]}|${match[2].padStart(2, '0')}|${ano}|${match[4]}`
+            });
+        }
+
+        if (padraoCard) {
+            const numerosCompletos = new Set(resultados.map(r => r.numero));
+            texto.split(/\r?\n/).forEach(linha => {
+                if (/[|:/]/.test(linha)) return;
+                const mSoNum = linha.match(/\b\d{15,16}\b/);
+                if (mSoNum && !numerosCompletos.has(mSoNum[0])) {
+                    numerosCompletos.add(mSoNum[0]);
+                    resultados.push({
+                        numero: mSoNum[0],
+                        mesAno: `${padraoCard.mes}/${padraoCard.ano}`,
+                        cvv: padraoCard.cvv,
+                        original: `${mSoNum[0]}|${padraoCard.mes}|${padraoCard.ano}|${padraoCard.cvv}`
+                    });
+                }
+            });
         }
         return resultados;
     }
@@ -2070,7 +2128,29 @@
         if (tipo === 'emails') statusImportacao = document.getElementById('selectStatusImport').value;
 
         if (tipo === 'cards') {
-            const cartoes = extrairCartoesDeTexto(texto);
+            const rawPadraoCard = (document.getElementById('inputPadraoCardImport').value || '').trim();
+            let padraoCard = null;
+            if (rawPadraoCard) {
+                padraoCard = parsePadraoCard(rawPadraoCard);
+                if (!padraoCard) {
+                    alert('⚠️ Padrão de cartão inválido. Use o formato MM|AA|CVV (ex: 10|30|789).');
+                    return;
+                }
+            }
+            const temSo16 = texto.split(/\r?\n/).some(l => !/[|:/]/.test(l) && /\b\d{15,16}\b/.test(l));
+            if (temSo16 && !padraoCard) {
+                const resp = prompt('Detectados cartões de 15/16 dígitos sem data/CVV. Digite o padrão (ex: 10|30|789) ou deixe em branco para ignorar:');
+                if (resp && resp.trim()) {
+                    padraoCard = parsePadraoCard(resp.trim());
+                    if (!padraoCard) {
+                        alert('⚠️ Padrão inválido. Use o formato MM|AA|CVV (ex: 10|30|789).');
+                        return;
+                    }
+                    document.getElementById('inputPadraoCardImport').value = resp.trim();
+                }
+            }
+
+            const cartoes = extrairCartoesDeTexto(texto, padraoCard);
             let contador = 1;
             cartoes.forEach(c => {
                 if (existentes.has(c.numero)) { ignoradosRepetidos++; return; }
@@ -2084,10 +2164,20 @@
                 else { if (item.cpfLimpo) existentes.add(item.cpfLimpo); itens.push(item); }
             });
         } else {
+            let senhaPadraoImport = (document.getElementById('inputPadraoSenhaImport').value || '').trim();
+            const linhasValidas = texto.split(/\r?\n/).map(l => l.trim().replace(/^["\[{\s]+|[\]}"\s]+$/g, '')).filter(Boolean);
+            const temEmailSemSenha = linhasValidas.some(l => !l.includes(':') && !l.includes('|') && l.includes('@'));
+
+            if (temEmailSemSenha && !senhaPadraoImport) {
+                const respSenha = prompt('Detectados e-mails sem senha. Digite uma senha padrão para aplicar (ex: 101010) ou deixe em branco:');
+                if (respSenha && respSenha.trim()) {
+                    senhaPadraoImport = respSenha.trim();
+                    document.getElementById('inputPadraoSenhaImport').value = senhaPadraoImport;
+                }
+            }
+
             let contador = 1;
-            texto.split(/\r?\n/).forEach(linha => {
-                let l = linha.trim().replace(/^["\[{\s]+|[\]}"\s]+$/g, '');
-                if (!l) return;
+            linhasValidas.forEach(l => {
                 let del = l.includes(':') ? ':' : (l.includes('|') ? '|' : ' ');
                 const p = l.split(del);
                 const email = p[0] ? p[0].trim() : '';
@@ -2095,7 +2185,12 @@
                 const eChave = email.toLowerCase();
                 if (existentes.has(eChave)) { ignoradosRepetidos++; return; }
                 existentes.add(eChave);
-                itens.push({ idItem: contador++, principal: email, secundario: p[1] ? p[1].trim() : '-', terciario: '', textoCompleto: l, status: statusImportacao });
+
+                let senha = p[1] ? p[1].trim() : '';
+                if (!senha && senhaPadraoImport) senha = senhaPadraoImport;
+                const linhaFinal = senha ? `${email}:${senha}` : l;
+
+                itens.push({ idItem: contador++, principal: email, secundario: senha || '-', terciario: '', textoCompleto: linhaFinal, status: statusImportacao });
             });
         }
 
