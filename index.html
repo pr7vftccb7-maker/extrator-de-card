@@ -6,901 +6,145 @@
     <title>bklogins - Extrator PRO</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #141414;
-            color: #ffffff;
-            padding-bottom: 90px; 
-            overflow-x: hidden;
-            user-select: none;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px 15px;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #141414; color: #ffffff; padding-bottom: 90px; overflow-x: hidden; user-select: none; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px 15px; }
+        .view { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .netflix-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #333; }
+        .logo-grupo { display: flex; align-items: baseline; gap: 8px; }
+        .logo-bklogins { color: #E50914; font-size: 26px; font-weight: 900; letter-spacing: 1px; text-transform: lowercase; }
+        .versao-tag { color: #888; font-size: 12px; font-weight: 700; }
+        .badge-sub { background-color: #E50914; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .instrucoes { font-size: 13px; color: #aaa; margin-bottom: 10px; font-weight: 600; }
+        .seletor-modo-container { display: flex; gap: 10px; margin-bottom: 12px; }
+        .radio-modo { display: none; }
+        .label-modo { flex: 1; padding: 10px 12px; background: #222; border: 1px solid #333; border-radius: 6px; font-size: 12px; font-weight: 700; color: #aaa; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .radio-modo:checked + .label-modo { background: #E50914; color: #fff; border-color: #E50914; }
+        .box-status-import { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; background: #181818; padding: 10px 12px; border: 1px solid #333; border-radius: 6px; }
+        .box-status-import label { font-size: 12px; font-weight: 700; color: #ccc; white-space: nowrap; }
+        .select-import-status { flex: 1; background-color: #2b2b2b; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer; text-transform: uppercase; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .input-import-padrao { flex: 1; background-color: #2b2b2b; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 12px; font-weight: 700; outline: none; user-select: text; font-family: monospace; }
+        textarea { width: 100%; height: 110px; padding: 12px; border: 1px solid #333; border-radius: 6px; font-size: 13px; background-color: #181818; color: #fff; resize: vertical; outline: none; font-family: monospace; transition: border-color 0.2s; user-select: text; }
+        textarea:focus, input[type="text"]:focus, input[type="password"]:focus { border-color: #E50914; }
+        .btn-processar { width: 100%; margin-top: 12px; padding: 14px; background-color: #E50914; color: white; border: none; border-radius: 6px; font-size: 14px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: background-color 0.2s, transform 0.1s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-processar:active { background-color: #B81D24; transform: scale(0.99); }
+        .btn-txt-file { width: 100%; margin-top: 8px; padding: 10px; background-color: #2b2b2b; color: #4cd964; border: 1px solid #34c759; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .painel-ferramentas { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .wrapper-pesquisa { position: relative; flex: 1; min-width: 100%; display: flex; align-items: flex-start; }
+        .input-pesquisa-multipla { width: 100%; height: 55px; min-height: 45px; padding: 10px 38px 10px 12px; border: 1px solid #333; border-radius: 6px; font-size: 12px; outline: none; background: #181818; color: #fff; user-select: text; font-family: 'Plus Jakarta Sans', sans-serif; resize: vertical; }
+        .btn-limpar-pesquisa { position: absolute; right: 10px; top: 10px; background: rgba(255,255,255,0.1); border: none; color: #aaa; font-size: 12px; cursor: pointer; display: none; width: 22px; height: 22px; border-radius: 50%; line-height: 22px; text-align: center; }
+        .grupo-botoes-filtros { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+        .btn-filtro-usados, .btn-backup { flex: 1 1 22%; min-width: 85px; padding: 10px 8px; background-color: #2b2b2b; color: white; border: 1px solid #444; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-filtro-usados.ativo { background-color: #E50914; border-color: #E50914; }
+        select.btn-filtro-usados { appearance: auto; outline: none; text-align: left; padding-left: 10px; }
+        .card-pasta-assinadas, .box-auto-backup, .box-lixeira, .box-arquivados, .box-queimadas { margin-top: 20px; background: #1a1a1a; border: 2px solid #34c759; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 18px rgba(52, 199, 89, 0.15); }
+        .box-queimadas { border-color: #ff3b30; box-shadow: 0 4px 18px rgba(255, 59, 48, 0.15); padding: 16px; margin-bottom: 20px; }
+        .box-auto-backup { border-color: #007aff; box-shadow: 0 4px 18px rgba(0, 122, 255, 0.15); padding: 16px; }
+        .box-lixeira { border-color: #ff9500; box-shadow: 0 4px 18px rgba(255, 149, 0, 0.15); padding: 16px; }
+        .box-arquivados { border-color: #a855f7; box-shadow: 0 4px 18px rgba(168, 85, 247, 0.15); padding: 16px; margin-bottom: 20px; }
+        .cabecalho-pasta-assinadas { padding: 14px 16px; background: rgba(52, 199, 89, 0.1); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .titulo-pasta-assinadas { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: #34c759; }
+        .conteudo-pasta-assinadas { padding: 12px; background: #121212; display: none; border-top: 1px solid #282828; }
+        .card-pasta-assinadas.aberto .conteudo-pasta-assinadas { display: block; }
+        .btn-senha-padrao { background-color: #2b2b2b; color: #34c759; border: 1px solid #34c759; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .campo-backup-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        .campo-backup-group label { font-size: 12px; font-weight: 700; color: #aaa; }
+        .campo-backup-group input { padding: 10px; background: #222; border: 1px solid #333; border-radius: 6px; color: #fff; font-size: 13px; outline: none; user-select: text; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .card-lote-selecionado { border: 2px solid #34c759 !important; box-shadow: 0 0 12px rgba(52, 199, 89, 0.4) !important; }
+        .status-scroll { position: fixed; top: 10px; right: 10px; background: rgba(229, 9, 20, 0.9); color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; z-index: 9999; pointer-events: none; }
+        .card-lote { margin-top: 20px; background: #181818; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); overflow: hidden; border: 1px solid #2b2b2b; }
+        .banner-lote { min-height: 120px; background-size: cover; background-position: center; position: relative; display: flex; align-items: flex-end; cursor: pointer; }
+        .banner-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(20,20,20,0.2) 0%, rgba(20,20,20,0.95) 100%); }
+        .cabecalho-lote { position: relative; z-index: 2; padding: 12px 15px; width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .info-lote { display: flex; flex-direction: column; gap: 2px; font-weight: 700; font-size: 14px; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .info-lote-topo { display: flex; align-items: center; gap: 10px; }
+        .preview-conteudo { font-size: 11px; color: #ffcc00; font-weight: 600; margin-left: 22px; font-family: monospace; letter-spacing: 0.5px; }
+        .icone-seta { font-size: 12px; color: #aaa; transition: transform 0.3s ease; }
+        .card-lote.aberto .icone-seta { transform: rotate(180deg); }
+        .conteudo-lote { display: none; background-color: #181818; border-top: 1px solid #282828; }
+        .card-lote.aberto .conteudo-lote { display: block; }
+        .qtd-badge { background: #E50914; color: white; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 800; }
+        .grupo-botoes-cabecalho { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+        .btn-acao-lote { background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); padding: 5px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; backdrop-filter: blur(5px); transition: background 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-acao-lote:hover { background: #E50914; border-color: #E50914; }
+        .btn-copiar-lote { background: rgba(52, 199, 89, 0.3); border-color: rgba(52, 199, 89, 0.5); }
+        .btn-arquivar-lote { background: rgba(168, 85, 247, 0.3); border-color: rgba(168, 85, 247, 0.5); }
+        .tabela-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        th, td { padding: 12px 8px; border-bottom: 1px solid #282828; white-space: nowrap; }
+        th { background-color: #1f1f1f; color: #808080; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+        tr.linha-item { cursor: pointer; transition: background-color 0.15s ease; }
+        tr.linha-item.item-selecionado { background-color: rgba(229, 9, 20, 0.25) !important; border-left: 4px solid #E50914; }
+        tr.linha-oculta { display: none !important; }
+        .status-card-select { background: transparent; color: #fff; border: 1px solid #333; border-radius: 4px; padding: 2px 4px; font-size: 12px; outline: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; margin-left: 4px; }
+        .btn-copiar { background-color: #E50914; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 800; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-copiar-sec { background-color: #2b2b2b; color: #ddd; border: 1px solid #444; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 800; margin-right: 4px; transition: all 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-copiar.usado, .btn-copiar-sec.usado { background-color: #333 !important; color: #777 !important; font-weight: 800; border-color: #333; cursor: default; }
+        .btn-copiar.ultimo-copiado, .btn-copiar-sec.ultimo-copiado { background-color: #34c759 !important; color: #ffffff !important; font-weight: 800; box-shadow: 0 0 10px rgba(52, 199, 89, 0.3); }
+        .btn-excluir-item { background-color: #2b2b2b; color: #ff4d4d; border: 1px solid #444; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 800; margin-left: 6px; transition: all 0.2s; }
+        .badge-id { background: #282828; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #aaa; }
+        .cartao-num { font-family: monospace; font-size: 14px; font-weight: 600; letter-spacing: 0.5px; color: #fff; }
+        .email-text { font-size: 13px; color: #ddd; font-weight: 600; }
+        .status-select { background-color: #2b2b2b; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 4px 6px; font-size: 11px; font-weight: 700; outline: none; cursor: pointer; text-transform: uppercase; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .data-status-badge { display: inline-block; margin-left: 6px; font-size: 11px; color: #aaa; font-family: monospace; font-weight: 600; }
 
-        .view {
-            display: none;
-            animation: fadeIn 0.3s ease-in-out;
-        }
-        .view.active {
-            display: block;
-        }
+        /* Estilos da aba Gerador (Separador + Gerador BIN com Luhn) */
+        .cc-stats-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .cc-stat-card { flex: 1; min-width: 110px; background: #181818; border: 1px solid #2b2b2b; border-radius: 8px; padding: 12px; text-align: center; }
+        .cc-stat-value { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: #34c759; }
+        .cc-stat-value.cyan { color: #00d4ff; }
+        .cc-stat-value.orange { color: #ff9500; }
+        .cc-stat-value.yellow { color: #ffcc00; }
+        .cc-stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #888; letter-spacing: 1px; margin-top: 4px; }
+        .cc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+        @media (max-width: 768px) { .cc-grid { grid-template-columns: 1fr; } }
+        .cc-panel { background: #181818; border: 1px solid #2b2b2b; border-radius: 8px; overflow: hidden; }
+        .cc-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #222; border-bottom: 1px solid #333; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #ccc; }
+        .cc-badge { background: rgba(52,199,89,0.14); color: #34c759; border: 1px solid rgba(52,199,89,0.35); padding: 2px 8px; border-radius: 4px; font-size: 10px; }
+        .cc-textarea { width: 100%; height: 240px; background: transparent; border: none; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; padding: 12px; resize: vertical; outline: none; user-select: text; }
+        .cc-textarea.output { color: #34c759; }
+        .cc-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .cc-btn { flex: 1 1 140px; padding: 12px 14px; border-radius: 6px; border: 1px solid #3a3a3a; background: #222; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+        .cc-btn.primary { background: #34c759; color: #000; border-color: #34c759; }
+        .cc-btn.red { border-color: #ff3b30; color: #ff9f9a; }
+        .cc-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10002; }
+        .cc-modal-overlay.active { display: flex; }
+        .cc-modal { background: #1a1a1a; border: 1px solid #34c759; border-radius: 12px; width: 420px; max-width: 92vw; overflow: hidden; }
+        .cc-modal-header { padding: 14px 18px; background: #222; border-bottom: 1px solid #333; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: #ffcc00; }
+        .cc-modal-body { padding: 18px; }
+        .cc-modal-row { display: flex; gap: 10px; margin-bottom: 12px; }
+        .cc-modal-input { width: 100%; background: #121212; border: 1px solid #3a3a3a; border-radius: 6px; padding: 10px; color: #34c759; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; text-align: center; outline: none; user-select: text; }
+        .cc-modal-preview { background: #121212; border: 1px solid #2b2b2b; border-radius: 6px; padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #aaa; max-height: 110px; overflow-y: auto; }
+        .cc-modal-actions { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid #333; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .netflix-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #333;
-        }
-        .logo-grupo {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-        }
-        .logo-bklogins {
-            color: #E50914;
-            font-size: 26px;
-            font-weight: 900;
-            letter-spacing: 1px;
-            text-transform: lowercase;
-        }
-        .versao-tag {
-            color: #888;
-            font-size: 12px;
-            font-weight: 700;
-        }
-        .badge-sub {
-            background-color: #E50914;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 4px 8px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .instrucoes {
-            font-size: 13px;
-            color: #aaa;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-
-        .seletor-modo-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        .radio-modo {
-            display: none;
-        }
-        .label-modo {
-            flex: 1;
-            padding: 10px 12px;
-            background: #222;
-            border: 1px solid #333;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #aaa;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .radio-modo:checked + .label-modo {
-            background: #E50914;
-            color: #fff;
-            border-color: #E50914;
-        }
-
-        .box-status-import {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-            background: #181818;
-            padding: 10px 12px;
-            border: 1px solid #333;
-            border-radius: 6px;
-        }
-        .box-status-import label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #ccc;
-            white-space: nowrap;
-        }
-        .select-import-status {
-            flex: 1;
-            background-color: #2b2b2b;
-            color: #fff;
-            border: 1px solid #444;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            outline: none;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .input-import-padrao {
-            flex: 1;
-            background-color: #2b2b2b;
-            color: #fff;
-            border: 1px solid #444;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            outline: none;
-            user-select: text;
-            font-family: monospace;
-        }
-
-        textarea {
-            width: 100%;
-            height: 110px;
-            padding: 12px;
-            border: 1px solid #333;
-            border-radius: 6px;
-            font-size: 13px;
-            background-color: #181818;
-            color: #fff;
-            resize: vertical;
-            outline: none;
-            font-family: monospace;
-            transition: border-color 0.2s;
-            user-select: text;
-        }
-        textarea:focus, input[type="text"]:focus, input[type="password"]:focus {
-            border-color: #E50914;
-        }
-        .btn-processar {
-            width: 100%;
-            margin-top: 12px;
-            padding: 14px;
-            background-color: #E50914;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: background-color 0.2s, transform 0.1s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-processar:active {
-            background-color: #B81D24;
-            transform: scale(0.99);
-        }
-
-        .btn-txt-file {
-            width: 100%;
-            margin-top: 8px;
-            padding: 10px;
-            background-color: #2b2b2b;
-            color: #4cd964;
-            border: 1px solid #34c759;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: all 0.2s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .painel-ferramentas {
-            margin-top: 20px;
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .wrapper-pesquisa {
-            position: relative;
-            flex: 1;
-            min-width: 100%;
-            display: flex;
-            align-items: flex-start;
-        }
-        .input-pesquisa-multipla {
-            width: 100%;
-            height: 55px;
-            min-height: 45px;
-            padding: 10px 38px 10px 12px;
-            border: 1px solid #333;
-            border-radius: 6px;
-            font-size: 12px;
-            outline: none;
-            background: #181818;
-            color: #fff;
-            user-select: text;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            resize: vertical;
-        }
-        .btn-limpar-pesquisa {
-            position: absolute;
-            right: 10px;
-            top: 10px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            color: #aaa;
-            font-size: 12px;
-            cursor: pointer;
-            display: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            line-height: 22px;
-            text-align: center;
-        }
-
-        .grupo-botoes-filtros {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            width: 100%;
-        }
-        .btn-filtro-usados, .btn-backup {
-            flex: 1 1 22%;
-            min-width: 85px;
-            padding: 10px 8px;
-            background-color: #2b2b2b;
-            color: white;
-            border: 1px solid #444;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-filtro-usados.ativo {
-            background-color: #E50914;
-            border-color: #E50914;
-        }
-        select.btn-filtro-usados {
-            appearance: auto; 
-            outline: none;
-            text-align: left;
-            padding-left: 10px;
-        }
-
-        .card-pasta-assinadas, .box-auto-backup, .box-lixeira, .box-arquivados, .box-queimadas {
-            margin-top: 20px;
-            background: #1a1a1a;
-            border: 2px solid #34c759;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 18px rgba(52, 199, 89, 0.15);
-        }
-        .box-queimadas {
-            border-color: #ff3b30;
-            box-shadow: 0 4px 18px rgba(255, 59, 48, 0.15);
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-        .box-auto-backup {
-            border-color: #007aff;
-            box-shadow: 0 4px 18px rgba(0, 122, 255, 0.15);
-            padding: 16px;
-        }
-        .box-lixeira {
-            border-color: #ff9500;
-            box-shadow: 0 4px 18px rgba(255, 149, 0, 0.15);
-            padding: 16px;
-        }
-        .box-arquivados {
-            border-color: #a855f7;
-            box-shadow: 0 4px 18px rgba(168, 85, 247, 0.15);
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-        .cabecalho-pasta-assinadas {
-            padding: 14px 16px;
-            background: rgba(52, 199, 89, 0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-        .titulo-pasta-assinadas {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 15px;
-            font-weight: 800;
-            color: #34c759;
-        }
-        .conteudo-pasta-assinadas {
-            padding: 12px;
-            background: #121212;
-            display: none;
-            border-top: 1px solid #282828;
-        }
-        .card-pasta-assinadas.aberto .conteudo-pasta-assinadas {
-            display: block;
-        }
-        .btn-senha-padrao {
-            background-color: #2b2b2b;
-            color: #34c759;
-            border: 1px solid #34c759;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .campo-backup-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-        .campo-backup-group label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #aaa;
-        }
-        .campo-backup-group input {
-            padding: 10px;
-            background: #222;
-            border: 1px solid #333;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 13px;
-            outline: none;
-            user-select: text;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .card-lote-selecionado {
-            border: 2px solid #34c759 !important;
-            box-shadow: 0 0 12px rgba(52, 199, 89, 0.4) !important;
-        }
-
-        .status-scroll {
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            background: rgba(229, 9, 20, 0.9);
-            color: #fff;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 800;
-            z-index: 9999;
-            pointer-events: none;
-        }
-
-        .card-lote {
-            margin-top: 20px;
-            background: #181818;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            overflow: hidden;
-            border: 1px solid #2b2b2b;
-        }
-
-        .banner-lote {
-            min-height: 120px;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-            display: flex;
-            align-items: flex-end;
-            cursor: pointer;
-        }
-        .banner-overlay {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(to bottom, rgba(20,20,20,0.2) 0%, rgba(20,20,20,0.95) 100%);
-        }
-
-        .cabecalho-lote {
-            position: relative;
-            z-index: 2;
-            padding: 12px 15px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .info-lote {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            font-weight: 700;
-            font-size: 14px;
-            color: #ffffff;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-        }
-        .info-lote-topo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .preview-conteudo {
-            font-size: 11px;
-            color: #ffcc00;
-            font-weight: 600;
-            margin-left: 22px;
-            font-family: monospace;
-            letter-spacing: 0.5px;
-        }
-
-        .icone-seta {
-            font-size: 12px;
-            color: #aaa;
-            transition: transform 0.3s ease;
-        }
-
-        .card-lote.aberto .icone-seta {
-            transform: rotate(180deg);
-        }
-
-        .conteudo-lote {
-            display: none;
-            background-color: #181818;
-            border-top: 1px solid #282828;
-        }
-
-        .card-lote.aberto .conteudo-lote {
-            display: block;
-        }
-
-        .qtd-badge {
-            background: #E50914;
-            color: white;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: 800;
-        }
-
-        .grupo-botoes-cabecalho {
-            display: flex;
-            gap: 5px;
-            align-items: center;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-        }
-
-        .btn-acao-lote {
-            background: rgba(255, 255, 255, 0.15);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 5px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            backdrop-filter: blur(5px);
-            transition: background 0.2s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-acao-lote:hover {
-            background: #E50914;
-            border-color: #E50914;
-        }
-        .btn-copiar-lote {
-            background: rgba(52, 199, 89, 0.3);
-            border-color: rgba(52, 199, 89, 0.5);
-        }
-        .btn-arquivar-lote {
-            background: rgba(168, 85, 247, 0.3);
-            border-color: rgba(168, 85, 247, 0.5);
-        }
-
-        .tabela-container {
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 12px 8px;
-            border-bottom: 1px solid #282828;
-            white-space: nowrap;
-        }
-        th {
-            background-color: #1f1f1f;
-            color: #808080;
-            font-weight: 800;
-            text-transform: uppercase;
-            font-size: 11px;
-            letter-spacing: 0.5px;
-        }
-
-        tr.linha-item {
-            cursor: pointer;
-            transition: background-color 0.15s ease;
-        }
-        tr.linha-item.item-selecionado {
-            background-color: rgba(229, 9, 20, 0.25) !important;
-            border-left: 4px solid #E50914;
-        }
-
-        tr.linha-oculta {
-            display: none !important;
-        }
-
-        .status-card-select {
-            background: transparent;
-            color: #fff;
-            border: 1px solid #333;
-            border-radius: 4px;
-            padding: 2px 4px;
-            font-size: 12px;
-            outline: none;
-            cursor: pointer;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            margin-left: 4px;
-        }
-
-        .btn-copiar {
-            background-color: #E50914;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 800;
-            transition: all 0.2s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        
-        .btn-copiar-sec {
-            background-color: #2b2b2b;
-            color: #ddd;
-            border: 1px solid #444;
-            padding: 5px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 800;
-            margin-right: 4px;
-            transition: all 0.2s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        
-        .btn-copiar.usado, .btn-copiar-sec.usado {
-            background-color: #333 !important;
-            color: #777 !important;
-            font-weight: 800;
-            border-color: #333;
-            cursor: default;
-        }
-        .btn-copiar.ultimo-copiado, .btn-copiar-sec.ultimo-copiado {
-            background-color: #34c759 !important;
-            color: #ffffff !important;
-            font-weight: 800;
-            box-shadow: 0 0 10px rgba(52, 199, 89, 0.3);
-        }
-
-        .btn-excluir-item {
-            background-color: #2b2b2b;
-            color: #ff4d4d;
-            border: 1px solid #444;
-            padding: 5px 8px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 11px;
-            font-weight: 800;
-            margin-left: 6px;
-            transition: all 0.2s;
-        }
-
-        .badge-id {
-            background: #282828;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 800;
-            color: #aaa;
-        }
-        .cartao-num {
-            font-family: monospace;
-            font-size: 14px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            color: #fff;
-        }
-        .email-text {
-            font-size: 13px;
-            color: #ddd;
-            font-weight: 600;
-        }
-
-        .status-select {
-            background-color: #2b2b2b;
-            color: #fff;
-            border: 1px solid #444;
-            border-radius: 4px;
-            padding: 4px 6px;
-            font-size: 11px;
-            font-weight: 700;
-            outline: none;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .data-status-badge {
-            display: inline-block;
-            margin-left: 6px;
-            font-size: 11px;
-            color: #aaa;
-            font-family: monospace;
-            font-weight: 600;
-        }
-
-        .painel-selecao-flutuante {
-            position: fixed;
-            bottom: 65px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #222222;
-            border: 1px solid #444444;
-            color: white;
-            padding: 8px 14px;
-            border-radius: 30px;
-            box-shadow: 0 6px 25px rgba(0,0,0,0.85);
-            display: none;
-            align-items: center;
-            gap: 8px;
-            z-index: 2000;
-            font-size: 12px;
-            font-weight: 800;
-            animation: bounceIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            max-width: 95%;
-        }
-        @keyframes bounceIn {
-            from { transform: translate(-50%, 20px); opacity: 0; }
-            to { transform: translate(-50%, 0); opacity: 1; }
-        }
-        .btn-copiar-selecionados {
-            background-color: #34c759;
-            color: #ffffff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 800;
-            font-size: 11px;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-juntar-selecionados {
-            background-color: #007aff;
-            color: #ffffff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 800;
-            font-size: 11px;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-arquivar-selecionados {
-            background-color: #a855f7;
-            color: #ffffff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 800;
-            font-size: 11px;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-apagar-selecionados {
-            background-color: #E50914;
-            color: #ffffff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 800;
-            font-size: 11px;
-            cursor: pointer;
-            text-transform: uppercase;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-cancelar-selecao {
-            background: rgba(255,255,255,0.1);
-            color: #aaa;
-            border: none;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background-color: rgba(20, 20, 20, 0.95);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid #333;
-            display: flex;
-            justify-content: space-around;
-            padding: 10px 0 15px 0;
-            z-index: 1000;
-        }
-
-        .nav-item {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: #888;
-            background: transparent;
-            border: none;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: color 0.2s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        .nav-item.active {
-            color: #E50914;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 10000;
-            animation: fadeIn 0.2s ease-in-out;
-        }
-        .modal-box {
-            background: #222222;
-            border: 1px solid #333333;
-            border-radius: 12px;
-            padding: 20px;
-            width: 90%;
-            max-width: 380px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            text-align: center;
-        }
-        .modal-titulo {
-            font-size: 16px;
-            font-weight: 800;
-            color: #fff;
-            margin-bottom: 8px;
-        }
-        .modal-texto {
-            font-size: 13px;
-            color: #aaa;
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-        .modal-botoes {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-        .btn-modal {
-            flex: 1;
-            padding: 10px;
-            border-radius: 6px;
-            border: none;
-            font-weight: 800;
-            font-size: 13px;
-            cursor: pointer;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .btn-modal-cancelar {
-            background: #333333;
-            color: #ccc;
-        }
-        .btn-modal-confirmar {
-            background: #E50914;
-            color: #fff;
-        }
-
-        .item-lixeira-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 10px;
-            background: #222;
-            border: 1px solid #333;
-            border-radius: 6px;
-            margin-bottom: 6px;
-            font-size: 12px;
-        }
-        .btn-restaurar-lixo {
-            background: #34c759;
-            color: #fff;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-weight: 800;
-            cursor: pointer;
-            margin-right: 4px;
-        }
-        .btn-deletar-lixo {
-            background: #E50914;
-            color: #fff;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-        .textarea-queimadas-salvas {
-            width: 100%;
-            height: 120px;
-            padding: 10px;
-            border: 1px solid #333;
-            border-radius: 6px;
-            font-size: 12px;
-            background-color: #121212;
-            color: #ff9f9a;
-            font-family: monospace;
-            user-select: text;
-            margin-top: 8px;
-        }
-        .grupo-botoes-queimadas {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-        .grupo-botoes-queimadas button {
-            flex: 1;
-            min-width: 120px;
-            padding: 10px;
-            border: none;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            text-transform: uppercase;
-        }
+        .painel-selecao-flutuante { position: fixed; bottom: 65px; left: 50%; transform: translateX(-50%); background: #222222; border: 1px solid #444444; color: white; padding: 8px 14px; border-radius: 30px; box-shadow: 0 6px 25px rgba(0,0,0,0.85); display: none; align-items: center; gap: 8px; z-index: 2000; font-size: 12px; font-weight: 800; animation: bounceIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-width: 95%; }
+        @keyframes bounceIn { from { transform: translate(-50%, 20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+        .btn-copiar-selecionados { background-color: #34c759; color: #ffffff; border: none; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 11px; cursor: pointer; text-transform: uppercase; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-juntar-selecionados { background-color: #007aff; color: #ffffff; border: none; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 11px; cursor: pointer; text-transform: uppercase; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-arquivar-selecionados { background-color: #a855f7; color: #ffffff; border: none; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 11px; cursor: pointer; text-transform: uppercase; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-apagar-selecionados { background-color: #E50914; color: #ffffff; border: none; padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 11px; cursor: pointer; text-transform: uppercase; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-cancelar-selecao { background: rgba(255,255,255,0.1); color: #aaa; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background-color: rgba(20, 20, 20, 0.95); backdrop-filter: blur(10px); border-top: 1px solid #333; display: flex; justify-content: space-around; padding: 10px 0 15px 0; z-index: 1000; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; background: transparent; border: none; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: color 0.2s; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .nav-item.active { color: #E50914; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn 0.2s ease-in-out; }
+        .modal-box { background: #222222; border: 1px solid #333333; border-radius: 12px; padding: 20px; width: 90%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); text-align: center; }
+        .modal-titulo { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+        .modal-texto { font-size: 13px; color: #aaa; margin-bottom: 20px; font-weight: 600; }
+        .modal-botoes { display: flex; gap: 10px; justify-content: center; }
+        .btn-modal { flex: 1; padding: 10px; border-radius: 6px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .btn-modal-cancelar { background: #333333; color: #ccc; }
+        .btn-modal-confirmar { background: #E50914; color: #fff; }
+        .item-lixeira-card { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #222; border: 1px solid #333; border-radius: 6px; margin-bottom: 6px; font-size: 12px; }
+        .btn-restaurar-lixo { background: #34c759; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-weight: 800; cursor: pointer; margin-right: 4px; }
+        .btn-deletar-lixo { background: #E50914; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-weight: 800; cursor: pointer; }
+        .textarea-queimadas-salvas { width: 100%; height: 120px; padding: 10px; border: 1px solid #333; border-radius: 6px; font-size: 12px; background-color: #121212; color: #ff9f9a; font-family: monospace; user-select: text; margin-top: 8px; }
+        .grupo-botoes-queimadas { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .grupo-botoes-queimadas button { flex: 1; min-width: 120px; padding: 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; text-transform: uppercase; }
     </style>
 </head>
 <body>
@@ -923,6 +167,25 @@
     </div>
 </div>
 
+<div class="cc-modal-overlay" id="modalOverlayGerador">
+    <div class="cc-modal">
+        <div class="cc-modal-header">⚠ CARDS SEM DATA/CVV (<span id="ccModalCount">0</span>)</div>
+        <div class="cc-modal-body">
+            <p class="instrucoes" style="margin-bottom:10px;">Preencha MM, AA e CVV para completar os cartões válidos por Luhn:</p>
+            <div class="cc-modal-row">
+                <input type="text" id="ccModalMM" class="cc-modal-input" placeholder="MM" maxlength="2" oninput="ccUpdatePreview(); ccAutoTab(this);">
+                <input type="text" id="ccModalYY" class="cc-modal-input" placeholder="AA" maxlength="2" oninput="ccUpdatePreview();">
+            </div>
+            <input type="text" id="ccModalCVV" class="cc-modal-input" placeholder="CVV" maxlength="4" oninput="ccUpdatePreview();">
+            <div class="cc-modal-preview" id="ccModalPreview" style="margin-top:12px;"></div>
+        </div>
+        <div class="cc-modal-actions">
+            <button class="cc-btn red" onclick="ccCancelModal()">Cancelar</button>
+            <button class="cc-btn primary" onclick="ccConfirmModal()">Preencher Todos</button>
+        </div>
+    </div>
+</div>
+
 <div id="painelSelecao" class="painel-selecao-flutuante">
     <span id="txtQtdSelecionados">0 sel.</span>
     <button class="btn-copiar-selecionados" id="btnCopiarSel">Copiar</button>
@@ -941,7 +204,7 @@
         <div class="netflix-header">
             <div class="logo-grupo">
                 <div class="logo-bklogins">bklogins</div>
-                <div class="versao-tag">v17.7 Ultra</div>
+                <div class="versao-tag">v17.8 Ultra</div>
             </div>
             <div class="badge-sub">CARDS PRO</div>
         </div>
@@ -949,7 +212,6 @@
         <div class="seletor-modo-container">
             <input type="radio" id="modoImportarCards" name="modoCards" class="radio-modo" value="importar" checked>
             <label for="modoImportarCards" class="label-modo">📥 Importar Cartões</label>
-
             <input type="radio" id="modoMarcarLiveCards" name="modoCards" class="radio-modo" value="live">
             <label for="modoMarcarLiveCards" class="label-modo">🟢 Marcar Cartões LIVE</label>
         </div>
@@ -982,7 +244,6 @@
                 <button class="btn-backup btn-imp-backup">⬆️ Restaurar</button>
             </div>
         </div>
-
         <div id="areaLotesCards"></div>
     </div>
 </div>
@@ -993,11 +254,10 @@
         <div class="netflix-header">
             <div class="logo-grupo">
                 <div class="logo-bklogins">bklogins</div>
-                <div class="versao-tag">v17.7 Ultra</div>
+                <div class="versao-tag">v17.8 Ultra</div>
             </div>
             <div class="badge-sub">EMAILS PRO</div>
         </div>
-
         <div class="box-status-import">
             <label for="selectStatusImport">Status ao Importar:</label>
             <select id="selectStatusImport" class="select-import-status">
@@ -1010,16 +270,13 @@
                 <option value="queimada">Queimada</option>
             </select>
         </div>
-
         <div class="box-status-import">
             <label for="inputPadraoSenhaImport">Senha Padrão:</label>
             <input type="text" id="inputPadraoSenhaImport" class="input-import-padrao" placeholder="Opcional (se lista vier só email)">
         </div>
-
         <p class="instrucoes">Cole a lista no formato <code>EMAIL:SENHA</code>, <code>EMAIL|SENHA</code> ou apenas <code>EMAIL</code>:</p>
         <textarea id="entradaDadosEmails" placeholder="Cole seus emails/logins aqui..."></textarea>
         <button class="btn-processar" id="btnImportarEmails">Importar Emails</button>
-
         <div class="painel-ferramentas">
             <div class="wrapper-pesquisa">
                 <textarea id="campoPesquisaEmails" class="input-pesquisa-multipla" placeholder="🔍 Cole 1 ou múltiplos emails para buscar..."></textarea>
@@ -1041,7 +298,6 @@
                 <button class="btn-backup btn-imp-backup">⬆️ Restaurar</button>
             </div>
         </div>
-
         <div id="cardPastaAssinadas" class="card-pasta-assinadas">
             <div class="cabecalho-pasta-assinadas" id="cabecalhoPastaAssinadas">
                 <div class="titulo-pasta-assinadas">
@@ -1052,7 +308,6 @@
             </div>
             <div class="conteudo-pasta-assinadas" id="areaLotesAssinadas"></div>
         </div>
-
         <div id="areaLotesEmails"></div>
     </div>
 </div>
@@ -1063,15 +318,13 @@
         <div class="netflix-header">
             <div class="logo-grupo">
                 <div class="logo-bklogins">bklogins</div>
-                <div class="versao-tag">v17.7 Ultra</div>
+                <div class="versao-tag">v17.8 Ultra</div>
             </div>
             <div class="badge-sub">DADOS PRO</div>
         </div>
-
         <p class="instrucoes">Cole blocos de pessoas ou no formato <code>CPF|NOME|NASC|SEXO</code>:</p>
         <textarea id="entradaDadosPessoas" placeholder="Cole os blocos de dados aqui..."></textarea>
         <button class="btn-processar" id="btnImportarDados">Importar Dados</button>
-
         <div class="painel-ferramentas">
             <div class="wrapper-pesquisa">
                 <textarea id="campoPesquisaDados" class="input-pesquisa-multipla" placeholder="🔍 Cole 1 ou múltiplos CPFs/Nomes para buscar..."></textarea>
@@ -1083,22 +336,88 @@
                 <button class="btn-backup btn-imp-backup">⬆️ Restaurar</button>
             </div>
         </div>
-
         <div id="areaLotesDados"></div>
     </div>
 </div>
 
-<!-- VIEW 4: ENVIO MANUAL DE BACKUP, ARQUIVADOS & LIXEIRA -->
+<!-- VIEW 4: GERADOR (SEPARADOR COM LUHN + GERADOR BIN FUNCIONAL) -->
+<div id="view-gerador" class="view">
+    <div class="container">
+        <div class="netflix-header">
+            <div class="logo-grupo">
+                <div class="logo-bklogins">bklogins</div>
+                <div class="versao-tag">GERADOR + SEPARADOR</div>
+            </div>
+            <div class="badge-sub">LUHN 2–6</div>
+        </div>
+
+        <div class="cc-stats-bar">
+            <div class="cc-stat-card">
+                <div class="cc-stat-value cyan" id="ccStatFound">0</div>
+                <div class="cc-stat-label">NO OUTPUT</div>
+            </div>
+            <div class="cc-stat-card">
+                <div class="cc-stat-value orange" id="ccStatInc">0</div>
+                <div class="cc-stat-label">SEM DATA/CVV</div>
+            </div>
+            <div class="cc-stat-card">
+                <div class="cc-stat-value yellow" id="ccStatDupes">0</div>
+                <div class="cc-stat-label">DUPES</div>
+            </div>
+            <div class="cc-stat-card">
+                <div class="cc-stat-value" id="ccStatInvalid" style="color:#ff3b30;">0</div>
+                <div class="cc-stat-label">INVÁLIDOS</div>
+            </div>
+        </div>
+
+        <div class="box-status-import" style="flex-wrap:wrap; gap:8px;">
+            <label style="color:#34c759;">🎲 Gerador BIN:</label>
+            <input type="text" id="genBinInput" class="input-import-padrao" placeholder="BIN (ex: 222100 ou 512345xxxx)" maxlength="16" style="max-width:180px;">
+            <input type="text" id="genQtdInput" class="input-import-padrao" placeholder="Qtd" value="10" style="max-width:70px; text-align:center;">
+            <input type="text" id="genMesInput" class="input-import-padrao" placeholder="MM" maxlength="2" style="max-width:65px; text-align:center;">
+            <input type="text" id="genAnoInput" class="input-import-padrao" placeholder="AA" maxlength="2" style="max-width:65px; text-align:center;">
+            <input type="text" id="genCvvInput" class="input-import-padrao" placeholder="CVV" maxlength="4" style="max-width:85px; text-align:center;">
+            <button class="cc-btn primary" type="button" onclick="gerarCardsLuhn()" style="flex:0 0 auto; padding:8px 14px;">⚡ Gerar</button>
+        </div>
+
+        <div class="cc-grid">
+            <div class="cc-panel">
+                <div class="cc-panel-header">
+                    <span>SEPARADOR — INPUT</span>
+                    <span class="cc-badge" id="ccInputCount">0 chars</span>
+                </div>
+                <textarea id="ccInput" class="cc-textarea" placeholder="Cole texto sujo (BINs 2–6, pipes, barras, espaços)..."></textarea>
+            </div>
+            <div class="cc-panel">
+                <div class="cc-panel-header">
+                    <span>OUTPUT — NUM|MM|AA|CVV</span>
+                    <span class="cc-badge" id="ccOutputCount">0 cards</span>
+                </div>
+                <textarea id="ccOutput" class="cc-textarea output" readonly placeholder="Resultado do Separador ou do Gerador..."></textarea>
+            </div>
+        </div>
+
+        <div class="cc-btn-row">
+            <button class="cc-btn primary" type="button" onclick="ccFilterCards()">⚡ Separar / Filtrar</button>
+            <button class="cc-btn" type="button" onclick="ccCopyOutput()">📋 Copiar</button>
+            <button class="cc-btn" type="button" onclick="ccSendToCardsTab()">📥 Jogar p/ Cartões</button>
+            <button class="cc-btn" type="button" onclick="ccDownloadTxt()">💾 .TXT</button>
+            <button class="cc-btn" type="button" onclick="ccRemoveDupes()">🔄 Dupes</button>
+            <button class="cc-btn red" type="button" onclick="ccClearAll()">✖ Limpar</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 5: BACKUP, ARQUIVADOS & LIXEIRA -->
 <div id="view-config" class="view">
     <div class="container">
         <div class="netflix-header">
             <div class="logo-grupo">
                 <div class="logo-bklogins">bklogins</div>
-                <div class="versao-tag">v17.7 Ultra</div>
+                <div class="versao-tag">v17.8 Ultra</div>
             </div>
             <div class="badge-sub">GERENCIADOR PRO</div>
         </div>
-
         <div class="box-queimadas">
             <h3 style="margin-bottom: 10px; color: #ff3b30; font-size: 15px; display:flex; justify-content:space-between; align-items:center;">
                 <span>🔥 Retirar Contas Queimadas</span>
@@ -1107,7 +426,6 @@
             <p class="instrucoes">Cole a lista <code>email:senha</code> para remover das listas de e-mail (e também remover contas marcadas como <strong>Queimada</strong>):</p>
             <textarea id="entradaQueimadasLista" placeholder="Cole aqui os e-mails queimados (email:senha ou só email)..."></textarea>
             <button class="btn-processar" id="btnProcessarQueimadas" style="background-color: #ff3b30;">🔥 Retirar e Salvar Queimadas</button>
-
             <div style="margin-top: 14px;">
                 <label style="font-size: 12px; font-weight: 700; color: #ccc;">Contas Queimadas Salvas:</label>
                 <textarea id="listaQueimadasSalvasTxt" class="textarea-queimadas-salvas" readonly placeholder="Nenhuma conta queimada salva ainda..."></textarea>
@@ -1117,12 +435,10 @@
                 </div>
             </div>
         </div>
-
         <div class="box-arquivados">
             <h3 style="margin-bottom: 12px; color: #a855f7; font-size: 15px;">📦 Lotes Arquivados</h3>
             <div id="listaArquivados" style="max-height: 220px; overflow-y: auto;"></div>
         </div>
-
         <div class="box-lixeira">
             <h3 style="margin-bottom: 12px; color: #ff9500; font-size: 15px; display:flex; justify-content:space-between; align-items:center;">
                 <span>🗑️ Lixeira Inteligente</span>
@@ -1130,12 +446,10 @@
             </h3>
             <div id="listaLixeira" style="max-height: 220px; overflow-y: auto;"></div>
         </div>
-
         <div class="box-auto-backup">
             <h3 style="margin-bottom: 12px; color: #ff9500; font-size: 15px;">📄 Backup TXT de Contas</h3>
             <p class="instrucoes">Exporta contas <strong>Assinada</strong>, <strong>Premium</strong> e <strong>Anúncios</strong> (somente Anúncios já usados):</p>
             <button class="btn-processar" id="btnBackupTxtEmails" style="background-color: #ff9500; margin-top: 5px; margin-bottom: 20px;">📄 Baixar Backup TXT (Assinadas / Premium / Anúncios Usados)</button>
-
             <h3 style="margin-bottom: 12px; color: #007aff; font-size: 15px;">🤖 Bot do Telegram</h3>
             <div class="campo-backup-group">
                 <label>Token do Bot:</label>
@@ -1146,7 +460,6 @@
                 <input type="text" id="cfgTelegramChatId" placeholder="Ex: 987654321">
             </div>
             <button class="btn-processar" id="btnEnviarTelegramManual" style="background-color: #007aff; margin-top: 5px; margin-bottom: 20px;">📤 Enviar Backup para o Telegram Agora</button>
-
             <h3 style="margin-bottom: 12px; color: #34c759; font-size: 15px;">📧 Envio por E-mail</h3>
             <div class="campo-backup-group">
                 <label>Seu E-mail para recebimento:</label>
@@ -1161,6 +474,7 @@
     <button class="nav-item active" id="nav-btn-cards"><i>💳</i><span>Cartões</span></button>
     <button class="nav-item" id="nav-btn-emails"><i>📧</i><span>Emails</span></button>
     <button class="nav-item" id="nav-btn-dados"><i>👤</i><span>Dados</span></button>
+    <button class="nav-item" id="nav-btn-gerador"><i>⚡</i><span>Gerador</span></button>
     <button class="nav-item" id="nav-btn-config"><i>⚙️</i><span>Backup</span></button>
 </nav>
 
@@ -1172,14 +486,9 @@
                 const req = indexedDB.open('bklogins_db_v17', 1);
                 req.onupgradeneeded = (e) => {
                     const db = e.target.result;
-                    if (!db.objectStoreNames.contains('dados')) {
-                        db.createObjectStore('dados');
-                    }
+                    if (!db.objectStoreNames.contains('dados')) db.createObjectStore('dados');
                 };
-                req.onsuccess = (e) => {
-                    this.db = e.target.result;
-                    resolve();
-                };
+                req.onsuccess = (e) => { this.db = e.target.result; resolve(); };
                 req.onerror = () => reject('Erro ao iniciar IndexedDB');
             });
         },
@@ -1209,15 +518,10 @@
         cards: { lotes: 'lotes_cartoes_geral', usados: 'botoes_usados_cartoes_geral', abertos: 'lotes_abertos_cartoes_geral', ocultar: 'filtro_ocultar_cartoes_geral', filtroStatus: 'filtro_status_cards_v17_6', ultimo: 'ultimo_copiado_cartoes_geral' },
         emails: { lotes: 'lotes_emails_geral', usados: 'botoes_usados_emails_geral', abertos: 'lotes_abertos_emails_geral', ocultar: 'filtro_ocultar_emails_geral', filtroAtual: 'filtro_atual_emails_v16_9', status: 'status_emails_geral', statusData: 'status_data_emails_v17_5', ultimo: 'ultimo_copiado_emails_geral', senhaPadrao: 'senha_padrao_assinadas_geral', pastaAberta: 'pasta_assinadas_aberta' },
         dados: { lotes: 'lotes_dados_geral', usados: 'botoes_usados_dados_geral', abertos: 'lotes_abertos_dados_geral', ocultar: 'filtro_ocultar_dados_geral', ultimo: 'ultimo_copiado_dados_geral' },
-        lixeira: 'lixeira_sistema_v1',
-        arquivados: 'arquivados_sistema_v1',
-        queimadasSalvas: 'queimadas_salvas_v17_7',
-        abaAtiva: 'aba_ativa_v10',
-        configBackup: 'config_autobackup_v16'
+        lixeira: 'lixeira_sistema_v1', arquivados: 'arquivados_sistema_v1', queimadasSalvas: 'queimadas_salvas_v17_7', abaAtiva: 'aba_ativa_v10', configBackup: 'config_autobackup_v16'
     };
 
-    const TEMPO_PRESSIONAR_SELECAO = 800; 
-
+    const TEMPO_PRESSIONAR_SELECAO = 800;
     const BANNERS = [
         'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=800&auto=format&fit=crop&q=80',
         'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
@@ -1233,39 +537,15 @@
         lixeira: [], arquivados: [], queimadasSalvas: [], abaAtiva: 'cards'
     };
 
-    let modoSelecaoAtivo = false;
-    let modoSelecaoLotes = false;
-    let itensSelecionados = new Map(); 
-    let lotesSelecionados = new Set();
-    let timerPressionar = null;
-    let acaoModalPendente = null;
+    let modoSelecaoAtivo = false, modoSelecaoLotes = false;
+    let itensSelecionados = new Map(), lotesSelecionados = new Set();
+    let timerPressionar = null, acaoModalPendente = null;
+
+    let ccPendingIncomplete = [], ccPendingComplete = [], ccPendingDupes = 0, ccPendingInvalid = 0;
 
     window.addEventListener('DOMContentLoaded', async () => {
         try {
             await BancoDB.init();
-            
-            const migrado = await BancoDB.get('migracao_v17_concluida');
-            if (!migrado) {
-                const chavesAll = [
-                    CHAVES.cards.lotes, CHAVES.cards.usados, CHAVES.cards.abertos, CHAVES.cards.ocultar, CHAVES.cards.filtroStatus, CHAVES.cards.ultimo,
-                    CHAVES.emails.lotes, CHAVES.emails.usados, CHAVES.emails.abertos, CHAVES.emails.filtroAtual, CHAVES.emails.status, CHAVES.emails.statusData, CHAVES.emails.ultimo, CHAVES.emails.senhaPadrao, CHAVES.emails.pastaAberta,
-                    CHAVES.dados.lotes, CHAVES.dados.usados, CHAVES.dados.abertos, CHAVES.dados.ocultar, CHAVES.dados.ultimo,
-                    CHAVES.lixeira, CHAVES.arquivados, CHAVES.queimadasSalvas, CHAVES.abaAtiva, CHAVES.configBackup
-                ];
-                
-                for (let k of chavesAll) {
-                    const velho = localStorage.getItem(k);
-                    if (velho !== null) {
-                        try {
-                            await BancoDB.set(k, JSON.parse(velho));
-                        } catch(e) {
-                            await BancoDB.set(k, velho);
-                        }
-                    }
-                }
-                await BancoDB.set('migracao_v17_concluida', true);
-            }
-
             appState.cards.lotes = await BancoDB.get(CHAVES.cards.lotes) || [];
             appState.cards.usados = await BancoDB.get(CHAVES.cards.usados) || [];
             appState.cards.abertos = await BancoDB.get(CHAVES.cards.abertos) || [];
@@ -1295,40 +575,30 @@
             appState.abaAtiva = await BancoDB.get(CHAVES.abaAtiva) || 'cards';
 
             document.getElementById('loadingInicial').style.display = 'none';
-
             reordenarEAtualizarLotes('cards');
             reordenarEAtualizarLotes('emails');
             reordenarEAtualizarLotes('dados');
-
             configurarEventosGerais();
+            configurarEventosGerador();
             carregarConfiguracoesBackup();
-
             mudarAba(appState.abaAtiva, false);
             atualizarBotaoFiltroVisual('cards');
             atualizarBotaoFiltroVisual('emails');
             atualizarBotaoFiltroVisual('dados');
-            
             renderizarTodosLotes('cards');
             renderizarTodosLotes('emails');
             renderizarTodosLotes('dados');
             renderizarLixeira();
             renderizarArquivados();
             renderizarQueimadasSalvas();
-
-            if (appState.emails.pastaAberta) {
-                document.getElementById('cardPastaAssinadas').classList.add('aberto');
-            }
-
-            setTimeout(() => { rolarParaUltimoCopiado(appState.abaAtiva); }, 150);
-
+            if (appState.emails.pastaAberta) document.getElementById('cardPastaAssinadas').classList.add('aberto');
+            setTimeout(() => rolarParaUltimoCopiado(appState.abaAtiva), 150);
         } catch (erroDB) {
-            alert('Falha crítica ao iniciar Banco de Dados. Limpe o cache do navegador.');
-            console.error(erroDB);
+            alert('Falha crítica ao iniciar Banco de Dados.');
         }
     });
 
     function copiarTextoDireto(texto) {
-        let ok = false;
         try {
             const ta = document.createElement('textarea');
             ta.value = texto;
@@ -1339,23 +609,18 @@
             document.body.appendChild(ta);
             ta.focus();
             ta.select();
-            ok = document.execCommand('copy');
+            ta.setSelectionRange(0, ta.value.length);
+            const ok = document.execCommand('copy');
             document.body.removeChild(ta);
-        } catch (e) {
-            ok = false;
-        }
-        return ok;
+            return ok;
+        } catch (e) { return false; }
     }
 
     function copiarParaAreaTransferencia(texto) {
         return new Promise((resolve, reject) => {
-            if (copiarTextoDireto(texto)) {
-                resolve();
-            } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(texto).then(resolve).catch(reject);
-            } else {
-                reject();
-            }
+            if (copiarTextoDireto(texto)) resolve();
+            else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(resolve).catch(reject);
+            else reject();
         });
     }
 
@@ -1365,64 +630,25 @@
         document.getElementById('customModal').style.display = 'flex';
         acaoModalPendente = aoConfirmar;
     }
-
-    function fecharModal() {
-        document.getElementById('customModal').style.display = 'none';
-        acaoModalPendente = null;
-    }
-
-    function mostrarStatus(mensagem) {
-        const el = document.getElementById('statusScroll');
-        el.innerText = mensagem;
-        el.style.display = 'block';
-        setTimeout(() => { el.style.display = 'none'; }, 2000);
-    }
-
-    function gerarDataHoraFormatada() {
-        const agora = new Date();
-        return agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) + ' • ' + 
-               agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function obterDataStatusHoje() {
-        return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    }
+    function fecharModal() { document.getElementById('customModal').style.display = 'none'; acaoModalPendente = null; }
+    function mostrarStatus(mensagem) { const el = document.getElementById('statusScroll'); el.innerText = mensagem; el.style.display = 'block'; setTimeout(() => { el.style.display = 'none'; }, 2000); }
+    function gerarDataHoraFormatada() { const agora = new Date(); return agora.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) + ' • ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+    function obterDataStatusHoje() { return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
 
     function reordenarEAtualizarLotes(tipo) {
         let alterou = false;
         appState[tipo].lotes.forEach(lote => {
             if (lote.itens && lote.itens.length > 0) {
-                lote.itens.forEach((item, index) => {
-                    const novoId = index + 1;
-                    if (item.idItem !== novoId) {
-                        item.idItem = novoId;
-                        alterou = true;
-                    }
-                });
+                lote.itens.forEach((item, index) => { if (item.idItem !== index + 1) { item.idItem = index + 1; alterou = true; } });
             }
         });
-        if (alterou) {
-            BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-        }
+        if (alterou) BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
     }
 
     function moverParaLixeira(tipo, item, nomeLote) {
-        const obj = {
-            idLixeira: Date.now() + Math.random(),
-            tipo: tipo,
-            item: item,
-            loteOriginal: nomeLote,
-            dataDelecao: gerarDataHoraFormatada()
-        };
-        appState.lixeira.unshift(obj);
+        appState.lixeira.unshift({ idLixeira: Date.now() + Math.random(), tipo, item, loteOriginal: nomeLote, dataDelecao: gerarDataHoraFormatada() });
         BancoDB.set(CHAVES.lixeira, appState.lixeira);
         renderizarLixeira();
-    }
-
-    function formatarLinhaEmail(email, senha, delimitador = ':') {
-        const s = (senha || '').trim();
-        if (s && s !== '-') return `${email.trim()}${delimitador}${s}`;
-        return email.trim();
     }
 
     function renderizarQueimadasSalvas() {
@@ -1430,318 +656,119 @@
         const badge = document.getElementById('qtdQueimadasSalvas');
         const lista = Array.isArray(appState.queimadasSalvas) ? appState.queimadasSalvas : [];
         if (badge) badge.innerText = lista.length;
-        if (areaTxt) {
-            areaTxt.value = lista.join('\n');
-        }
+        if (areaTxt) areaTxt.value = lista.join('\n');
     }
 
     function salvarContasQueimadas(novasLinhas) {
-        if (!Array.isArray(appState.queimadasSalvas)) appState.queimadasSalvas = [];
-        const mapaEmails = new Map();
-
-        appState.queimadasSalvas.forEach(linha => {
-            const p = String(linha).split(/[:|]/);
-            const em = (p[0] || '').trim().toLowerCase();
-            if (em) mapaEmails.set(em, String(linha).trim());
-        });
-
-        novasLinhas.forEach(linha => {
-            const limpo = String(linha).trim();
-            if (!limpo) return;
-            const p = limpo.split(/[:|]/);
-            const em = (p[0] || '').trim().toLowerCase();
-            if (!em) return;
-            const anterior = mapaEmails.get(em);
-            const temSenhaNova = limpo.includes(':') || limpo.includes('|');
-            if (!anterior || temSenhaNova) {
-                mapaEmails.set(em, limpo);
-            }
-        });
-
-        appState.queimadasSalvas = Array.from(mapaEmails.values());
+        const mapa = new Map();
+        (appState.queimadasSalvas || []).forEach(l => { const em = String(l).split(/[:|]/)[0].trim().toLowerCase(); if (em) mapa.set(em, String(l).trim()); });
+        novasLinhas.forEach(l => { const limpo = String(l).trim(); const em = limpo.split(/[:|]/)[0].trim().toLowerCase(); if (em) mapa.set(em, limpo); });
+        appState.queimadasSalvas = Array.from(mapa.values());
         BancoDB.set(CHAVES.queimadasSalvas, appState.queimadasSalvas);
         renderizarQueimadasSalvas();
     }
 
     function retirarContasQueimadas() {
         const textarea = document.getElementById('entradaQueimadasLista');
-        const textoBruto = (textarea.value || '').trim();
-
-        const emailsDaLista = new Set();
-        const linhasDaLista = new Map();
-
-        if (textoBruto) {
-            textoBruto.split(/\r?\n/).forEach(linha => {
-                const l = linha.trim().replace(/^["\[{\s]+|[\]}"\s]+$/g, '');
-                if (!l) return;
-                const p = l.split(/[:|]/);
-                const email = (p[0] || '').trim();
-                if (!email) return;
-                const chave = email.toLowerCase();
-                emailsDaLista.add(chave);
-                const senha = p.slice(1).join(':').trim();
-                linhasDaLista.set(chave, formatarLinhaEmail(email, senha, l.includes('|') && !l.includes(':') ? '|' : ':'));
-            });
-        }
-
-        const emailsAlvo = new Set(emailsDaLista);
-        const coletadasParaSalvar = [];
-
-        linhasDaLista.forEach((linhaFmt, chave) => {
-            coletadasParaSalvar.push(linhaFmt);
+        const emailsAlvo = new Set();
+        const coletadas = [];
+        (textarea.value || '').trim().split(/\r?\n/).forEach(linha => {
+            const l = linha.trim(); if (!l) return;
+            const em = l.split(/[:|]/)[0].trim().toLowerCase();
+            if (em) { emailsAlvo.add(em); coletadas.push(l); }
         });
-
+        appState.emails.lotes.forEach(lote => lote.itens.forEach(item => {
+            const em = (item.principal || '').trim().toLowerCase();
+            const st = appState.emails.status[em] || item.status || '';
+            if (st === 'queimada' || emailsAlvo.has(em)) { emailsAlvo.add(em); coletadas.push(item.textoCompleto || item.principal); }
+        }));
+        if (emailsAlvo.size === 0) { alert('⚠️ Cole uma lista ou marque contas como Queimada.'); return; }
         appState.emails.lotes.forEach(lote => {
-            if (!lote.itens) return;
-            lote.itens.forEach(item => {
-                const email = (item.principal || '').trim();
-                if (!email) return;
-                const chave = email.toLowerCase();
-                const stAtual = appState.emails.status[chave] || item.status || '';
-                if (stAtual === 'queimada' || emailsDaLista.has(chave)) {
-                    emailsAlvo.add(chave);
-                    const senhaEfetiva = item.secundario && item.secundario !== '-' ? item.secundario : '';
-                    const fmt = item.textoCompleto || formatarLinhaEmail(email, senhaEfetiva, ':');
-                    coletadasParaSalvar.push(fmt);
-                }
-            });
+            lote.itens = lote.itens.filter(item => !emailsAlvo.has((item.principal || '').trim().toLowerCase()));
         });
-
-        Object.entries(appState.emails.status || {}).forEach(([chave, st]) => {
-            if (st === 'queimada') {
-                emailsAlvo.add(chave);
-                if (!linhasDaLista.has(chave)) {
-                    coletadasParaSalvar.push(chave);
-                }
-            }
-        });
-
-        if (emailsAlvo.size === 0) {
-            alert('⚠️ Cole uma lista de e-mails ou marque alguma conta como Queimada.');
-            return;
-        }
-
-        let removidosCount = 0;
-        appState.emails.lotes.forEach(lote => {
-            if (!lote.itens) return;
-            const antes = lote.itens.length;
-            lote.itens = lote.itens.filter(item => {
-                const chave = (item.principal || '').trim().toLowerCase();
-                if (emailsAlvo.has(chave)) {
-                    const idU = `item_emails_${lote.idLote}_${item.idItem}`;
-                    appState.emails.usados = appState.emails.usados.filter(id => id !== idU);
-                    return false;
-                }
-                return true;
-            });
-            removidosCount += (antes - lote.itens.length);
-        });
-
-        emailsAlvo.forEach(chave => {
-            delete appState.emails.status[chave];
-            if (appState.emails.statusData) delete appState.emails.statusData[chave];
-        });
-
         reordenarEAtualizarLotes('emails');
-        salvarContasQueimadas(coletadasParaSalvar);
+        salvarContasQueimadas(coletadas);
         BancoDB.set(CHAVES.emails.lotes, appState.emails.lotes);
-        BancoDB.set(CHAVES.emails.usados, appState.emails.usados);
-        BancoDB.set(CHAVES.emails.status, appState.emails.status);
-        BancoDB.set(CHAVES.emails.statusData, appState.emails.statusData);
-
         renderizarTodosLotes('emails');
         textarea.value = '';
-        mostrarStatus(`🔥 ${removidosCount} removida(s) • ${appState.queimadasSalvas.length} salva(s)!`);
+        mostrarStatus('🔥 Queimadas removidas!');
     }
 
     function exportarQueimadasTxt() {
-        const lista = Array.isArray(appState.queimadasSalvas) ? appState.queimadasSalvas : [];
-        if (lista.length === 0) {
-            alert('⚠️ Nenhuma conta queimada salva para exportar.');
-            return;
-        }
+        const lista = appState.queimadasSalvas || [];
+        if (!lista.length) return;
         const blob = new Blob([lista.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bklogins_queimadas_${gerarDataHoraFormatada().replace(/[^\w]/g, '-')}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        mostrarStatus(`📄 ${lista.length} conta(s) queimada(s) exportadas em TXT!`);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bklogins_queimadas.txt'; a.click();
     }
 
     function limparQueimadasSalvas() {
-        if (!appState.queimadasSalvas || appState.queimadasSalvas.length === 0) return;
-        mostrarModal('Limpar Queimadas Salvas', 'Deseja apagar a lista de contas queimadas salvas nesta aba?', () => {
-            appState.queimadasSalvas = [];
-            BancoDB.set(CHAVES.queimadasSalvas, []);
-            renderizarQueimadasSalvas();
-            mostrarStatus('Lista de queimadas limpa!');
+        mostrarModal('Limpar Queimadas Salvas', 'Deseja apagar a lista salva?', () => {
+            appState.queimadasSalvas = []; BancoDB.set(CHAVES.queimadasSalvas, []); renderizarQueimadasSalvas();
         });
-    }
-
-    function obterBinPrimeiroCard(lote) {
-        if (!lote || !lote.itens || lote.itens.length === 0) return '';
-        const primeiro = lote.itens[0];
-        const numLimpo = primeiro.principal ? primeiro.principal.replace(/\D/g, '') : '';
-        return numLimpo.length >= 6 ? numLimpo.substring(0, 6) : '';
     }
 
     function arquivarLote(tipo, idLote) {
-        const index = appState[tipo].lotes.findIndex(l => l.idLote === idLote);
-        if (index === -1) return;
-
-        const loteObj = { ...appState[tipo].lotes[index] };
-
-        if (tipo === 'cards') {
-            const bin = obterBinPrimeiroCard(loteObj);
-            if (bin && !loteObj.nome.includes(`BIN ${bin}`)) {
-                loteObj.nome = `${loteObj.nome} • BIN ${bin}`;
-            }
-        }
-
-        appState.arquivados.unshift({
-            idArquivado: Date.now() + Math.random(),
-            tipo: tipo,
-            lote: loteObj,
-            dataArquivamento: gerarDataHoraFormatada()
-        });
-
-        appState[tipo].lotes.splice(index, 1);
+        const idx = appState[tipo].lotes.findIndex(l => l.idLote === idLote);
+        if (idx === -1) return;
+        const loteObj = { ...appState[tipo].lotes[idx] };
+        appState.arquivados.unshift({ idArquivado: Date.now() + Math.random(), tipo, lote: loteObj, dataArquivamento: gerarDataHoraFormatada() });
+        appState[tipo].lotes.splice(idx, 1);
         BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
         BancoDB.set(CHAVES.arquivados, appState.arquivados);
-
-        renderizarTodosLotes(tipo);
-        renderizarArquivados();
-        mostrarStatus('📦 Lote arquivado com sucesso!');
+        renderizarTodosLotes(tipo); renderizarArquivados();
     }
 
     function restaurarLoteArquivado(idArquivado) {
-        mostrarStatus('⏳ Restaurando Lote... Aguarde.');
-
-        setTimeout(() => {
-            try {
-                const index = appState.arquivados.findIndex(a => String(a.idArquivado) === String(idArquivado));
-                if (index === -1) return;
-
-                const itemArq = appState.arquivados[index];
-                const tipo = itemArq.tipo;
-
-                if (!appState[tipo].lotes) appState[tipo].lotes = [];
-                appState[tipo].lotes.unshift(itemArq.lote);
-                appState.arquivados.splice(index, 1);
-
-                BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-                BancoDB.set(CHAVES.arquivados, appState.arquivados);
-
-                window.location.reload();
-            } catch (erro) {
-                alert('❌ Ocorreu um erro no banco de dados durante a restauração.');
-            }
-        }, 100);
+        const idx = appState.arquivados.findIndex(a => String(a.idArquivado) === String(idArquivado));
+        if (idx === -1) return;
+        const itemArq = appState.arquivados[idx];
+        appState[itemArq.tipo].lotes.unshift(itemArq.lote);
+        appState.arquivados.splice(idx, 1);
+        BancoDB.set(CHAVES[itemArq.tipo].lotes, appState[itemArq.tipo].lotes);
+        BancoDB.set(CHAVES.arquivados, appState.arquivados);
+        window.location.reload();
     }
 
     function deletarPermanenteArquivado(idArquivado) {
         appState.arquivados = appState.arquivados.filter(a => a.idArquivado != idArquivado);
-        BancoDB.set(CHAVES.arquivados, appState.arquivados);
-        renderizarArquivados();
+        BancoDB.set(CHAVES.arquivados, appState.arquivados); renderizarArquivados();
     }
 
     function renderizarArquivados() {
-        const divArq = document.getElementById('listaArquivados');
-        if (!divArq) return;
-        divArq.innerHTML = '';
-
-        if (appState.arquivados.length === 0) {
-            divArq.innerHTML = '<p style="color:#777; font-size:12px; text-align:center; padding:10px;">Nenhum lote arquivado.</p>';
-            return;
-        }
-
-        appState.arquivados.forEach(elemento => {
-            const binTag = elemento.tipo === 'cards' ? obterBinPrimeiroCard(elemento.lote) : '';
-            const binBadge = binTag
-                ? ` <span style="background:#34c759; color:#000; padding:1px 6px; border-radius:4px; font-family:monospace; font-size:11px; font-weight:800;">BIN ${binTag}</span>`
-                : '';
-
-            const div = document.createElement('div');
-            div.className = 'item-lixeira-card';
-            div.innerHTML = `
-                <div>
-                    <strong style="color:#a855f7;">[${elemento.tipo.toUpperCase()}]</strong> ${elemento.lote.nome}${binBadge}
-                    <br><small style="color:#777;">${elemento.lote.itens ? elemento.lote.itens.length : 0} itens • Arquivado em ${elemento.dataArquivamento}</small>
-                </div>
-                <div>
-                    <button class="btn-restaurar-lixo" onclick="restaurarLoteArquivado('${elemento.idArquivado}')">Restaurar</button>
-                    <button class="btn-deletar-lixo" onclick="deletarPermanenteArquivado('${elemento.idArquivado}')">✕</button>
-                </div>
-            `;
-            divArq.appendChild(div);
+        const div = document.getElementById('listaArquivados'); if (!div) return;
+        div.innerHTML = appState.arquivados.length ? '' : '<p style="color:#777;font-size:12px;text-align:center;padding:10px;">Nenhum lote arquivado.</p>';
+        appState.arquivados.forEach(el => {
+            const d = document.createElement('div'); d.className = 'item-lixeira-card';
+            d.innerHTML = `<div><strong style="color:#a855f7;">[${el.tipo.toUpperCase()}]</strong> ${el.lote.nome}</div><div><button class="btn-restaurar-lixo" onclick="restaurarLoteArquivado('${el.idArquivado}')">Restaurar</button><button class="btn-deletar-lixo" onclick="deletarPermanenteArquivado('${el.idArquivado}')">✕</button></div>`;
+            div.appendChild(d);
         });
     }
 
     function renderizarLixeira() {
-        const divLixeira = document.getElementById('listaLixeira');
-        if (!divLixeira) return;
-        divLixeira.innerHTML = '';
-
-        if (appState.lixeira.length === 0) {
-            divLixeira.innerHTML = '<p style="color:#777; font-size:12px; text-align:center; padding:10px;">Lixeira vazia.</p>';
-            return;
-        }
-
-        appState.lixeira.forEach(elemento => {
-            const div = document.createElement('div');
-            div.className = 'item-lixeira-card';
-            div.innerHTML = `
-                <div>
-                    <strong style="color:#ff9500;">[${elemento.tipo.toUpperCase()}]</strong> ${elemento.item.principal} 
-                    <br><small style="color:#777;">Origem: ${elemento.loteOriginal}</small>
-                </div>
-                <div>
-                    <button class="btn-restaurar-lixo" onclick="restaurarItemLixeira('${elemento.idLixeira}')">Restaurar</button>
-                    <button class="btn-deletar-lixo" onclick="deletarPermanenteLixeira('${elemento.idLixeira}')">✕</button>
-                </div>
-            `;
-            divLixeira.appendChild(div);
+        const div = document.getElementById('listaLixeira'); if (!div) return;
+        div.innerHTML = appState.lixeira.length ? '' : '<p style="color:#777;font-size:12px;text-align:center;padding:10px;">Lixeira vazia.</p>';
+        appState.lixeira.forEach(el => {
+            const d = document.createElement('div'); d.className = 'item-lixeira-card';
+            d.innerHTML = `<div><strong style="color:#ff9500;">[${el.tipo.toUpperCase()}]</strong> ${el.item.principal}</div><div><button class="btn-restaurar-lixo" onclick="restaurarItemLixeira('${el.idLixeira}')">Restaurar</button><button class="btn-deletar-lixo" onclick="deletarPermanenteLixeira('${el.idLixeira}')">✕</button></div>`;
+            div.appendChild(d);
         });
     }
 
     function restaurarItemLixeira(idLixeira) {
-        const index = appState.lixeira.findIndex(i => i.idLixeira == idLixeira);
-        if (index === -1) return;
-
-        const elemento = appState.lixeira[index];
-        const tipo = elemento.tipo;
-
-        let loteDestino = appState[tipo].lotes[0];
-        if (!loteDestino) {
-            loteDestino = {
-                idLote: Date.now(),
-                nome: `Restaurados • ${gerarDataHoraFormatada()}`,
-                banner: BANNERS[0],
-                itens: []
-            };
-            appState[tipo].lotes.push(loteDestino);
-        }
-
-        loteDestino.itens.push(elemento.item);
-        appState.lixeira.splice(index, 1);
-
-        reordenarEAtualizarLotes(tipo);
-        BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
+        const idx = appState.lixeira.findIndex(i => i.idLixeira == idLixeira); if (idx === -1) return;
+        const el = appState.lixeira[idx];
+        if (!appState[el.tipo].lotes[0]) appState[el.tipo].lotes.push({ idLote: Date.now(), nome: `Restaurados • ${gerarDataHoraFormatada()}`, banner: BANNERS[0], itens: [] });
+        appState[el.tipo].lotes[0].itens.push(el.item);
+        appState.lixeira.splice(idx, 1);
+        reordenarEAtualizarLotes(el.tipo);
+        BancoDB.set(CHAVES[el.tipo].lotes, appState[el.tipo].lotes);
         BancoDB.set(CHAVES.lixeira, appState.lixeira);
-
-        renderizarTodosLotes(tipo);
-        renderizarLixeira();
-        mostrarStatus('Item restaurado!');
+        renderizarTodosLotes(el.tipo); renderizarLixeira();
     }
 
     function deletarPermanenteLixeira(idLixeira) {
         appState.lixeira = appState.lixeira.filter(i => i.idLixeira != idLixeira);
-        BancoDB.set(CHAVES.lixeira, appState.lixeira);
-        renderizarLixeira();
+        BancoDB.set(CHAVES.lixeira, appState.lixeira); renderizarLixeira();
     }
 
     async function carregarConfiguracoesBackup() {
@@ -1750,215 +777,67 @@
         if (cfg.telegramChatId) document.getElementById('cfgTelegramChatId').value = cfg.telegramChatId;
         if (cfg.gmailPara) document.getElementById('cfgGmailPara').value = cfg.gmailPara;
     }
-
     function salvarConfiguracoesBackup() {
-        const cfg = {
-            telegramToken: document.getElementById('cfgTelegramToken').value.trim(),
-            telegramChatId: document.getElementById('cfgTelegramChatId').value.trim(),
-            gmailPara: document.getElementById('cfgGmailPara').value.trim()
-        };
-        BancoDB.set(CHAVES.configBackup, cfg);
-    }
-
-    function obterSenhaEfetivaEmail(item) {
-        if (appState.emails.senhaPadrao) return appState.emails.senhaPadrao;
-        let senha = (item.secundario || '').trim();
-        if ((!senha || senha === '-') && item.textoCompleto) {
-            const partes = item.textoCompleto.split(/[:|]/);
-            if (partes.length > 1) {
-                const extra = partes.slice(1).join(':').trim();
-                if (extra) senha = extra;
-            }
-        }
-        return senha;
+        BancoDB.set(CHAVES.configBackup, { telegramToken: document.getElementById('cfgTelegramToken').value.trim(), telegramChatId: document.getElementById('cfgTelegramChatId').value.trim(), gmailPara: document.getElementById('cfgGmailPara').value.trim() });
     }
 
     function exportarBackupTxtEmails() {
-        const vistos = new Set();
-        const linhas = [];
-
-        appState.emails.lotes.forEach(lote => {
-            if (!lote.itens) return;
-            lote.itens.forEach(item => {
-                const email = (item.principal || '').trim();
-                if (!email) return;
-                const chave = email.toLowerCase();
-                if (vistos.has(chave)) return;
-
-                const st = appState.emails.status[chave] || item.status || '';
-                const idU = `item_emails_${lote.idLote}_${item.idItem}`;
-                const foiUsado = appState.emails.usados.includes(idU);
-
-                const elegivel =
-                    st === 'assinada' ||
-                    st === 'premium' ||
-                    (st === 'anuncios' && foiUsado);
-
-                if (!elegivel) return;
-                vistos.add(chave);
-
-                const senha = obterSenhaEfetivaEmail(item);
-                let delimitador = ':';
-                if (item.textoCompleto && item.textoCompleto.includes('|') && !item.textoCompleto.includes(':')) {
-                    delimitador = '|';
-                }
-
-                const linhaFinal = (senha && senha !== '-')
-                    ? `${email}${delimitador}${senha}`
-                    : (item.textoCompleto || email);
-
-                linhas.push(linhaFinal);
-            });
-        });
-
-        if (linhas.length === 0) {
-            alert('⚠️ Nenhuma conta encontrada com os critérios (Assinada, Premium ou Anúncios já usados).');
-            return;
-        }
-
+        const vistos = new Set(), linhas = [];
+        appState.emails.lotes.forEach(lote => lote.itens.forEach(item => {
+            const em = (item.principal || '').trim().toLowerCase(); if (!em || vistos.has(em)) return;
+            const st = appState.emails.status[em] || item.status || '';
+            const foiUsado = appState.emails.usados.includes(`item_emails_${lote.idLote}_${item.idItem}`);
+            if (st === 'assinada' || st === 'premium' || (st === 'anuncios' && foiUsado)) { vistos.add(em); linhas.push(item.textoCompleto || item.principal); }
+        }));
+        if (!linhas.length) { alert('⚠️ Nenhuma conta elegível.'); return; }
         const blob = new Blob([linhas.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bklogins_assinadas_premium_anuncios_usados_${gerarDataHoraFormatada().replace(/[^\w]/g, '-')}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        mostrarStatus(`✅ ${linhas.length} conta(s) exportadas em TXT!`);
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bklogins_emails.txt'; a.click();
     }
 
     function configurarEventosGerais() {
         document.getElementById('nav-btn-cards').onclick = () => mudarAba('cards');
         document.getElementById('nav-btn-emails').onclick = () => mudarAba('emails');
         document.getElementById('nav-btn-dados').onclick = () => mudarAba('dados');
+        document.getElementById('nav-btn-gerador').onclick = () => mudarAba('gerador');
         document.getElementById('nav-btn-config').onclick = () => mudarAba('config');
 
         document.getElementById('btnProcessarQueimadas').onclick = retirarContasQueimadas;
         document.getElementById('btnExportarQueimadasTxt').onclick = exportarQueimadasTxt;
         document.getElementById('btnLimparQueimadasSalvas').onclick = limparQueimadasSalvas;
-
         document.getElementById('btnBackupTxtEmails').onclick = exportarBackupTxtEmails;
+        document.getElementById('btnEsvaziarLixeira').onclick = () => { appState.lixeira = []; BancoDB.set(CHAVES.lixeira, []); renderizarLixeira(); };
+        document.getElementById('cabecalhoPastaAssinadas').onclick = (e) => { if (e.target.id !== 'btnConfigSenhaPadrao') document.getElementById('cardPastaAssinadas').classList.toggle('aberto'); };
+        document.getElementById('btnConfigSenhaPadrao').onclick = () => { const s = prompt('Senha padrão:', appState.emails.senhaPadrao || ''); if (s !== null) { appState.emails.senhaPadrao = s.trim(); BancoDB.set(CHAVES.emails.senhaPadrao, appState.emails.senhaPadrao); renderizarTodosLotes('emails'); } };
 
-        document.getElementById('btnEsvaziarLixeira').onclick = () => {
-            if (appState.lixeira.length === 0) return;
-            mostrarModal('Esvaziar Lixeira', 'Deseja apagar definitivamente todos os itens salvos na lixeira?', () => {
-                appState.lixeira = [];
-                BancoDB.set(CHAVES.lixeira, []);
-                renderizarLixeira();
-                mostrarStatus('Lixeira limpa!');
-            });
-        };
-
-        document.getElementById('cabecalhoPastaAssinadas').onclick = (e) => {
-            if (e.target.id === 'btnConfigSenhaPadrao') return;
-            const pasta = document.getElementById('cardPastaAssinadas');
-            pasta.classList.toggle('aberto');
-            appState.emails.pastaAberta = pasta.classList.contains('aberto');
-            BancoDB.set(CHAVES.emails.pastaAberta, appState.emails.pastaAberta);
-        };
-
-        document.getElementById('btnConfigSenhaPadrao').onclick = () => {
-            const senhaAtual = appState.emails.senhaPadrao || '';
-            const novaSenha = prompt("Digite a senha padrão desejada para as contas ASSINADAS (Deixe em branco para usar a senha original):", senhaAtual);
-            if (novaSenha !== null) {
-                appState.emails.senhaPadrao = novaSenha.trim();
-                BancoDB.set(CHAVES.emails.senhaPadrao, appState.emails.senhaPadrao);
-                mostrarStatus('🔑 Senha padrão atualizada!');
-            }
-        };
-
-        document.getElementById('btnImportarCards').onclick = () => {
-            const modoLive = document.getElementById('modoMarcarLiveCards').checked;
-            if (modoLive) marcarCartoesLive();
-            else adicionarLote('cards');
-        };
-
-        document.getElementById('btnCarregarArquivoTxtCards').onclick = () => {
-            document.getElementById('fileImportTxtCards').click();
-        };
-
+        document.getElementById('btnImportarCards').onclick = () => document.getElementById('modoMarcarLiveCards').checked ? marcarCartoesLive() : adicionarLote('cards');
+        document.getElementById('btnCarregarArquivoTxtCards').onclick = () => document.getElementById('fileImportTxtCards').click();
         document.getElementById('fileImportTxtCards').onchange = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                document.getElementById('entradaDadosCards').value = evt.target.result;
-                if (document.getElementById('modoMarcarLiveCards').checked) marcarCartoesLive();
-                else adicionarLote('cards');
-                e.target.value = '';
-            };
-            reader.readAsText(file);
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = (ev) => { document.getElementById('entradaDadosCards').value = ev.target.result; adicionarLote('cards'); e.target.value = ''; }; r.readAsText(f);
         };
-
-        document.querySelectorAll('input[name="modoCards"]').forEach(radio => {
-            radio.addEventListener('change', (e) => {
-                const isLive = e.target.value === 'live';
-                const btn = document.getElementById('btnImportarCards');
-                const inst = document.getElementById('instrucoesCards');
-                const areaText = document.getElementById('entradaDadosCards');
-                const boxPadrao = document.getElementById('boxPadraoCardImport');
-                if (isLive) {
-                    btn.innerText = '🟢 Marcar Cartões Como LIVE';
-                    inst.innerHTML = 'Cole a lista de cartões LIVE (serão identificados pelos <strong>16 dígitos</strong>):';
-                    areaText.placeholder = 'Cole seus cartões LIVE aqui...';
-                    if (boxPadrao) boxPadrao.style.display = 'none';
-                } else {
-                    btn.innerText = 'Importar Cartões';
-                    inst.innerHTML = 'Cole a mensagem/lista ou o arquivo .txt contendo os cartões:';
-                    areaText.placeholder = 'Cole suas mensagens do Telegram/Discord ou listas de cartões aqui...';
-                    if (boxPadrao) boxPadrao.style.display = 'flex';
-                }
-            });
-        });
-
         document.getElementById('btnImportarEmails').onclick = () => adicionarLote('emails');
         document.getElementById('btnImportarDados').onclick = () => adicionarLote('dados');
 
         ['Cards', 'Emails', 'Dados'].forEach(tipo => {
             const campo = document.getElementById(`campoPesquisa${tipo}`);
-            const btnLimpar = document.getElementById(`btnLimparPesquisa${tipo}`);
-            campo.addEventListener('input', () => {
-                btnLimpar.style.display = campo.value.trim().length > 0 ? 'block' : 'none';
-                filtrarItens(tipo.toLowerCase());
-            });
-            btnLimpar.addEventListener('click', (e) => {
-                e.preventDefault();
-                campo.value = '';
-                btnLimpar.style.display = 'none';
-                filtrarItens(tipo.toLowerCase());
-            });
+            const btn = document.getElementById(`btnLimparPesquisa${tipo}`);
+            campo.addEventListener('input', () => { btn.style.display = campo.value.trim().length ? 'block' : 'none'; filtrarItens(tipo.toLowerCase()); });
+            btn.addEventListener('click', () => { campo.value = ''; btn.style.display = 'none'; filtrarItens(tipo.toLowerCase()); });
         });
 
-        const selectFiltroCards = document.getElementById('filtroStatusCards');
-        if (selectFiltroCards) {
-            selectFiltroCards.onchange = (e) => {
-                appState.cards.filtroStatus = e.target.value;
-                BancoDB.set(CHAVES.cards.filtroStatus, appState.cards.filtroStatus);
-                filtrarItens('cards');
-            };
-        }
-
-        document.getElementById('btnOcultarUsadosCards').onclick = () => alternarFiltroCards();
-        document.getElementById('btnOcultarUsadosDados').onclick = () => alternarFiltroDados();
-
-        const selectFiltroEmails = document.getElementById('filtroStatusEmails');
-        if (selectFiltroEmails) {
-            selectFiltroEmails.onchange = (e) => {
-                appState.emails.filtroAtual = e.target.value;
-                BancoDB.set(CHAVES.emails.filtroAtual, appState.emails.filtroAtual);
-                filtrarItens('emails');
-            };
-        }
+        document.getElementById('filtroStatusCards').onchange = (e) => { appState.cards.filtroStatus = e.target.value; BancoDB.set(CHAVES.cards.filtroStatus, e.target.value); filtrarItens('cards'); };
+        document.getElementById('btnOcultarUsadosCards').onclick = () => { appState.cards.ocultar = !appState.cards.ocultar; BancoDB.set(CHAVES.cards.ocultar, appState.cards.ocultar); atualizarBotaoFiltroVisual('cards'); filtrarItens('cards'); };
+        document.getElementById('btnOcultarUsadosDados').onclick = () => { appState.dados.ocultar = !appState.dados.ocultar; BancoDB.set(CHAVES.dados.ocultar, appState.dados.ocultar); atualizarBotaoFiltroVisual('dados'); filtrarItens('dados'); };
+        document.getElementById('filtroStatusEmails').onchange = (e) => { appState.emails.filtroAtual = e.target.value; BancoDB.set(CHAVES.emails.filtroAtual, e.target.value); filtrarItens('emails'); };
 
         document.querySelectorAll('.btn-exp-backup').forEach(b => b.onclick = exportarBackup);
         document.querySelectorAll('.btn-imp-backup').forEach(b => b.onclick = () => document.getElementById('fileImportGlobal').click());
         document.getElementById('fileImportGlobal').onchange = importarBackup;
 
-        document.getElementById('btnCopiarSel').onclick = () => { modoSelecaoLotes ? copiarLotesSelecionados() : copiarItensSelecionados(); };
+        document.getElementById('btnCopiarSel').onclick = () => modoSelecaoLotes ? copiarLotesSelecionados() : copiarItensSelecionados();
         document.getElementById('btnJuntarSel').onclick = juntarLotesSelecionados;
         document.getElementById('btnArquivarSel').onclick = arquivarLotesSelecionados;
-        document.getElementById('btnApagarSel').onclick = () => { modoSelecaoLotes ? apagarLotesSelecionados() : apagarItensSelecionados(); };
+        document.getElementById('btnApagarSel').onclick = () => modoSelecaoLotes ? apagarLotesSelecionados() : apagarItensSelecionados();
         document.getElementById('btnCancelarSel').onclick = limparSelecao;
         document.getElementById('btnModalCancelar').onclick = fecharModal;
         document.getElementById('btnModalConfirmar').onclick = () => { if (acaoModalPendente) acaoModalPendente(); fecharModal(); };
@@ -1967,995 +846,347 @@
     }
 
     function mudarAba(aba, focarUltimo = true) {
-        limparSelecao();
-        appState.abaAtiva = aba;
-        BancoDB.set(CHAVES.abaAtiva, aba);
-
-        document.getElementById('view-cards').classList.remove('active');
-        document.getElementById('view-emails').classList.remove('active');
-        document.getElementById('view-dados').classList.remove('active');
-        document.getElementById('view-config').classList.remove('active');
-        document.getElementById(`view-${aba}`).classList.add('active');
-
-        document.getElementById('nav-btn-cards').classList.remove('active');
-        document.getElementById('nav-btn-emails').classList.remove('active');
-        document.getElementById('nav-btn-dados').classList.remove('active');
-        document.getElementById('nav-btn-config').classList.remove('active');
-        document.getElementById(`nav-btn-${aba}`).classList.add('active');
-
-        if (focarUltimo && aba !== 'config') {
-            setTimeout(() => { rolarParaUltimoCopiado(aba); }, 50);
-        }
+        limparSelecao(); appState.abaAtiva = aba; BancoDB.set(CHAVES.abaAtiva, aba);
+        ['cards', 'emails', 'dados', 'gerador', 'config'].forEach(id => {
+            document.getElementById(`view-${id}`).classList.toggle('active', id === aba);
+            document.getElementById(`nav-btn-${id}`).classList.toggle('active', id === aba);
+        });
+        if (focarUltimo && aba !== 'config' && aba !== 'gerador') setTimeout(() => rolarParaUltimoCopiado(aba), 50);
     }
 
     function rolarParaUltimoCopiado(aba) {
-        const elementoVerde = document.querySelector(`#view-${aba} .btn-copiar.ultimo-copiado, #view-${aba} .btn-copiar-sec.ultimo-copiado`);
-        if (elementoVerde) {
-            elementoVerde.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const el = document.querySelector(`#view-${aba} .btn-copiar.ultimo-copiado, #view-${aba} .btn-copiar-sec.ultimo-copiado`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // === LUHN + SEPARADOR + GERADOR BIN (ABA GERADOR) ===
+    function validarLuhnGerador(numero) {
+        const d = String(numero || '').replace(/\D/g, '');
+        if (d.length < 13 || d.length > 19) return false;
+        let soma = 0, dobrar = false;
+        for (let i = d.length - 1; i >= 0; i--) {
+            let n = d.charCodeAt(i) - 48;
+            if (dobrar) { n *= 2; if (n > 9) n -= 9; }
+            soma += n; dobrar = !dobrar;
+        }
+        return soma % 10 === 0;
+    }
+
+    function calcularDigitoLuhn(baseSemDv) {
+        const d = String(baseSemDv || '').replace(/\D/g, '');
+        let soma = 0, dobrar = true;
+        for (let i = d.length - 1; i >= 0; i--) {
+            let n = d.charCodeAt(i) - 48;
+            if (dobrar) { n *= 2; if (n > 9) n -= 9; }
+            soma += n; dobrar = !dobrar;
+        }
+        return String((10 - (soma % 10)) % 10);
+    }
+
+    function configurarEventosGerador() {
+        const ccIn = document.getElementById('ccInput');
+        if (ccIn) ccIn.addEventListener('input', () => { document.getElementById('ccInputCount').textContent = ccIn.value.length + ' chars'; });
+    }
+
+    function ccAutoTab(el) { if (el.value.length === 2) document.getElementById('ccModalYY').focus(); }
+
+    function extractCardsGerador(text) {
+        const completeCards = [], incompleteCards = [], seen = new Set(), processedNums = new Set();
+        let dupes = 0, invalidLuhn = 0;
+        const raw = text.replace(/\r\n/g, '\n');
+
+        const patterns = [
+            /([2-6]\d{12,18})\s*[\|]\s*(\d{1,2})\s*[\/\-]\s*(\d{2,4})\s*[\|]\s*(\d{3,4})/g,
+            /([2-6]\d{12,18})\s*[\|]\s*(\d{1,2})\s*[\|]\s*(\d{2,4})\s*[\|]\s*(\d{3,4})/g,
+            /([2-6]\d{3}[\s\-]\d{4}[\s\-]\d{4}[\s\-]\d{1,7})\s*[\|]\s*(\d{1,2})\s*[\/\-]\s*(\d{2,4})\s*[\|]\s*(\d{3,4})/g,
+            /([2-6]\d{3}[\s\-]\d{4}[\s\-]\d{4}[\s\-]\d{1,7})\s*[\|]\s*(\d{1,2})\s*[\|]\s*(\d{2,4})\s*[\|]\s*(\d{3,4})/g,
+        ];
+        for (const p of patterns) {
+            let m;
+            while ((m = p.exec(raw)) !== null) {
+                const num = m[1].replace(/[\s\-]/g, '');
+                if (seen.has(num)) { dupes++; continue; }
+                if (!validarLuhnGerador(num)) { invalidLuhn++; continue; }
+                const mm = m[2].padStart(2, '0');
+                const yy = m[3].length === 4 ? m[3].slice(2) : m[3];
+                seen.add(num); processedNums.add(num);
+                completeCards.push(`${num}|${mm}|${yy}|${m[4]}`);
+            }
+        }
+
+        const soloRegex = /\b([2-6]\d{12,18})\b/g;
+        let sm;
+        while ((sm = soloRegex.exec(raw)) !== null) {
+            const num = sm[1];
+            if (seen.has(num) || processedNums.has(num)) continue;
+            if (!validarLuhnGerador(num)) { invalidLuhn++; continue; }
+            seen.add(num); incompleteCards.push(num);
+        }
+
+        return { completeCards, incompleteCards, dupes, invalidLuhn };
+    }
+
+    function ccFilterCards() {
+        const text = document.getElementById('ccInput').value.trim();
+        if (!text) { mostrarStatus('⚠️ Cole algum texto primeiro'); return; }
+        const { completeCards, incompleteCards, dupes, invalidLuhn } = extractCardsGerador(text);
+        ccPendingComplete = completeCards; ccPendingIncomplete = incompleteCards; ccPendingDupes = dupes; ccPendingInvalid = invalidLuhn;
+        if (incompleteCards.length > 0) {
+            document.getElementById('ccModalCount').textContent = incompleteCards.length;
+            document.getElementById('ccModalMM').value = ''; document.getElementById('ccModalYY').value = ''; document.getElementById('ccModalCVV').value = '';
+            ccUpdatePreview();
+            document.getElementById('modalOverlayGerador').classList.add('active');
+            setTimeout(() => document.getElementById('ccModalMM').focus(), 150);
         } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            ccFinishOutput(completeCards, 0);
         }
     }
 
-    function renomearLote(tipo, idLote) {
-        const lote = appState[tipo].lotes.find(l => l.idLote === idLote);
-        if (!lote) return;
-        const novoNome = prompt("Digite o novo nome para este card/lote:", lote.nome);
-        if (novoNome !== null && novoNome.trim() !== "") {
-            lote.nome = novoNome.trim();
-            BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-            renderizarTodosLotes(tipo);
-            mostrarStatus('✏️ Card renomeado!');
-        }
+    function ccUpdatePreview() {
+        const mm = document.getElementById('ccModalMM').value.padStart(2, '0');
+        const yy = document.getElementById('ccModalYY').value;
+        const cvv = document.getElementById('ccModalCVV').value;
+        const amostra = ccPendingIncomplete.slice(0, 5).map(n => `${n}|${mm && yy ? `${mm}|${yy}` : '??|??'}|${cvv || '???'}`);
+        document.getElementById('ccModalPreview').innerText = amostra.join('\n');
     }
 
+    function ccCancelModal() { document.getElementById('modalOverlayGerador').classList.remove('active'); ccFinishOutput(ccPendingComplete, ccPendingIncomplete.length); }
+    function ccConfirmModal() {
+        const mm = document.getElementById('ccModalMM').value.trim(), yy = document.getElementById('ccModalYY').value.trim(), cvv = document.getElementById('ccModalCVV').value.trim();
+        if (!mm || !yy || !cvv) { mostrarStatus('⚠️ Preencha MM, AA e CVV'); return; }
+        const filled = ccPendingIncomplete.map(num => `${num}|${mm.padStart(2, '0')}|${yy}|${cvv}`);
+        document.getElementById('modalOverlayGerador').classList.remove('active');
+        ccFinishOutput([...ccPendingComplete, ...filled], 0);
+    }
+
+    function ccFinishOutput(cards, ignoredCount) {
+        document.getElementById('ccOutput').value = cards.join('\n');
+        document.getElementById('ccStatFound').textContent = cards.length;
+        document.getElementById('ccStatInc').textContent = ignoredCount;
+        document.getElementById('ccStatDupes').textContent = ccPendingDupes;
+        document.getElementById('ccStatInvalid').textContent = ccPendingInvalid;
+        document.getElementById('ccOutputCount').textContent = cards.length + ' cards';
+        mostrarStatus(`⚡ ${cards.length} cards válidos!`);
+    }
+
+    function gerarCardsLuhn() {
+        const rawBin = (document.getElementById('genBinInput').value || '').replace(/[^0-9xX]/g, '');
+        const qtd = Math.min(500, Math.max(1, parseInt(document.getElementById('genQtdInput').value, 10) || 10));
+        const mmFix = (document.getElementById('genMesInput').value || '').replace(/\D/g, '').slice(0, 2);
+        const aaFix = (document.getElementById('genAnoInput').value || '').replace(/\D/g, '').slice(0, 2);
+        const cvvFix = (document.getElementById('genCvvInput').value || '').replace(/\D/g, '').slice(0, 4);
+        if (!/^[2-6]/.test(rawBin)) { mostrarStatus('⚠️ BIN deve começar com 2 a 6'); return; }
+        const isAmex = rawBin.startsWith('34') || rawBin.startsWith('37');
+        const targetLen = isAmex ? 15 : 16;
+        const atual = (document.getElementById('ccOutput').value || '').trim();
+        const seen = new Set(atual ? atual.split(/\r?\n/).map(l => l.split('|')[0].trim()) : []);
+        const gerado = [];
+        let tentativas = 0;
+        while (gerado.length < qtd && tentativas < qtd * 25) {
+            tentativas++;
+            let body = '';
+            for (let i = 0; i < targetLen - 1; i++) body += (rawBin[i] && /\d/.test(rawBin[i])) ? rawBin[i] : String(Math.floor(Math.random() * 10));
+            const num = body + calcularDigitoLuhn(body);
+            if (seen.has(num)) continue;
+            seen.add(num);
+            const mm = mmFix ? mmFix.padStart(2, '0') : String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+            const aa = aaFix ? aaFix.padStart(2, '0') : String(Math.floor(Math.random() * 6) + 27).padStart(2, '0');
+            const cvv = cvvFix || String(Math.floor(Math.random() * (isAmex ? 9000 : 900)) + (isAmex ? 1000 : 100));
+            gerado.push(`${num}|${mm}|${aa}|${cvv}`);
+        }
+        const finalLista = atual ? `${atual}\n${gerado.join('\n')}` : gerado.join('\n');
+        document.getElementById('ccOutput').value = finalLista;
+        const total = finalLista ? finalLista.split('\n').length : 0;
+        document.getElementById('ccOutputCount').textContent = `${total} cards`;
+        document.getElementById('ccStatFound').textContent = total;
+        mostrarStatus(`🎲 ${gerado.length} cards gerados com Luhn!`);
+    }
+
+    function ccRemoveDupes() {
+        const lines = document.getElementById('ccOutput').value.trim().split('\n').filter(Boolean);
+        const seen = new Set(), unique = [];
+        lines.forEach(l => { const n = l.split('|')[0]; if (!seen.has(n)) { seen.add(n); unique.push(l); } });
+        document.getElementById('ccOutput').value = unique.join('\n');
+        document.getElementById('ccOutputCount').textContent = unique.length + ' cards';
+        document.getElementById('ccStatFound').textContent = unique.length;
+    }
+
+    function ccCopyOutput() {
+        const text = document.getElementById('ccOutput').value.trim(); if (!text) return;
+        copiarParaAreaTransferencia(text).then(() => mostrarStatus('📋 Copiado!'));
+    }
+
+    function ccSendToCardsTab() {
+        const text = document.getElementById('ccOutput').value.trim(); if (!text) return;
+        document.getElementById('entradaDadosCards').value = text;
+        mudarAba('cards', false);
+        mostrarStatus('📥 Enviado para Cartões!');
+    }
+
+    function ccDownloadTxt() {
+        const text = document.getElementById('ccOutput').value.trim(); if (!text) return;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bklogins_gerador_${Date.now()}.txt`; a.click();
+    }
+
+    function ccClearAll() {
+        document.getElementById('ccInput').value = ''; document.getElementById('ccOutput').value = '';
+        ['ccStatFound', 'ccStatInc', 'ccStatDupes', 'ccStatInvalid'].forEach(id => document.getElementById(id).textContent = '0');
+        document.getElementById('ccInputCount').textContent = '0 chars'; document.getElementById('ccOutputCount').textContent = '0 cards';
+    }
+
+    // === LÓGICA ORIGINAL DE CARTÕES / EMAILS / DADOS ===
+    function renomearLote(tipo, idLote) { const l = appState[tipo].lotes.find(x => x.idLote === idLote); if (!l) return; const n = prompt('Novo nome:', l.nome); if (n && n.trim()) { l.nome = n.trim(); BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); renderizarTodosLotes(tipo); } }
     function vincularEventosLinha(tr, idUnico, textToCopy, idLote, idItem) {
         let startX = 0, startY = 0;
-        const aoIniciarToque = (e) => {
-            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
-            if (e.type === 'touchstart') { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
-            if (timerPressionar) clearTimeout(timerPressionar);
-            timerPressionar = setTimeout(() => { modoSelecaoAtivo = true; alternarSelecaoItem(tr, idUnico, textToCopy, idLote, idItem); }, TEMPO_PRESSIONAR_SELECAO);
-        };
-        const aoCancelarToque = () => { if (timerPressionar) { clearTimeout(timerPressionar); timerPressionar = null; } };
-        const aoMoverToque = (e) => {
-            if (!timerPressionar) return;
-            if (Math.abs(e.touches[0].clientX - startX) > 8 || Math.abs(e.touches[0].clientY - startY) > 8) aoCancelarToque();
-        };
-
-        tr.addEventListener('mousedown', aoIniciarToque);
-        tr.addEventListener('mouseup', aoCancelarToque);
-        tr.addEventListener('mouseleave', aoCancelarToque);
-        tr.addEventListener('touchstart', aoIniciarToque, { passive: true });
-        tr.addEventListener('touchend', aoCancelarToque);
-        tr.addEventListener('touchmove', aoMoverToque, { passive: true });
-        tr.addEventListener('touchcancel', aoCancelarToque);
-        tr.addEventListener('click', (e) => {
-            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
-            if (modoSelecaoAtivo) alternarSelecaoItem(tr, idUnico, textToCopy, idLote, idItem);
-        });
+        const start = (e) => { if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return; if (e.type === 'touchstart') { startX = e.touches[0].clientX; startY = e.touches[0].clientY; } clearTimeout(timerPressionar); timerPressionar = setTimeout(() => { modoSelecaoAtivo = true; alternarSelecaoItem(tr, idUnico, textToCopy, idLote, idItem); }, TEMPO_PRESSIONAR_SELECAO); };
+        const cancel = () => clearTimeout(timerPressionar);
+        tr.addEventListener('mousedown', start); tr.addEventListener('mouseup', cancel); tr.addEventListener('mouseleave', cancel);
+        tr.addEventListener('touchstart', start, { passive: true }); tr.addEventListener('touchend', cancel);
+        tr.addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SELECT' && modoSelecaoAtivo) alternarSelecaoItem(tr, idUnico, textToCopy, idLote, idItem); });
     }
-
     function vincularEventosCardLote(bannerDiv, divLote, idLote) {
-        let startX = 0, startY = 0;
-        const aoIniciarToque = (e) => {
-            if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
-            if (e.type === 'touchstart') { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
-            if (timerPressionar) clearTimeout(timerPressionar);
-            timerPressionar = setTimeout(() => { modoSelecaoLotes = true; alternarSelecaoLote(divLote, idLote); }, TEMPO_PRESSIONAR_SELECAO);
-        };
-        const aoCancelarToque = () => { if (timerPressionar) { clearTimeout(timerPressionar); timerPressionar = null; } };
-        const aoMoverToque = (e) => {
-            if (!timerPressionar) return;
-            if (Math.abs(e.touches[0].clientX - startX) > 8 || Math.abs(e.touches[0].clientY - startY) > 8) aoCancelarToque();
-        };
-
-        bannerDiv.addEventListener('mousedown', aoIniciarToque);
-        bannerDiv.addEventListener('mouseup', aoCancelarToque);
-        bannerDiv.addEventListener('mouseleave', aoCancelarToque);
-        bannerDiv.addEventListener('touchstart', aoIniciarToque, { passive: true });
-        bannerDiv.addEventListener('touchend', aoCancelarToque);
-        bannerDiv.addEventListener('touchmove', aoMoverToque, { passive: true });
-        bannerDiv.addEventListener('touchcancel', aoCancelarToque);
+        const start = (e) => { if (e.target.closest('button')) return; clearTimeout(timerPressionar); timerPressionar = setTimeout(() => { modoSelecaoLotes = true; alternarSelecaoLote(divLote, idLote); }, TEMPO_PRESSIONAR_SELECAO); };
+        const cancel = () => clearTimeout(timerPressionar);
+        bannerDiv.addEventListener('mousedown', start); bannerDiv.addEventListener('mouseup', cancel); bannerDiv.addEventListener('touchstart', start, { passive: true }); bannerDiv.addEventListener('touchend', cancel);
     }
-
     function alternarSelecaoLote(divLote, idLote) {
-        if (lotesSelecionados.has(idLote)) {
-            lotesSelecionados.delete(idLote);
-            divLote.classList.remove('card-lote-selecionado');
-        } else {
-            lotesSelecionados.add(idLote);
-            divLote.classList.add('card-lote-selecionado');
-        }
-
-        if (lotesSelecionados.size === 0) limparSelecao();
-        else {
-            const painel = document.getElementById('painelSelecao');
-            document.getElementById('txtQtdSelecionados').innerText = `${lotesSelecionados.size} lote(s)`;
-            document.getElementById('btnJuntarSel').style.display = lotesSelecionados.size > 1 ? 'inline-block' : 'none';
-            document.getElementById('btnArquivarSel').style.display = 'inline-block';
-            painel.style.display = 'flex';
-        }
+        if (lotesSelecionados.has(idLote)) { lotesSelecionados.delete(idLote); divLote.classList.remove('card-lote-selecionado'); } else { lotesSelecionados.add(idLote); divLote.classList.add('card-lote-selecionado'); }
+        if (!lotesSelecionados.size) limparSelecao(); else { document.getElementById('txtQtdSelecionados').innerText = `${lotesSelecionados.size} lote(s)`; document.getElementById('btnJuntarSel').style.display = lotesSelecionados.size > 1 ? 'inline-block' : 'none'; document.getElementById('btnArquivarSel').style.display = 'inline-block'; document.getElementById('painelSelecao').style.display = 'flex'; }
     }
-
-    function alternarSelecaoItem(elementoTr, idUnico, textoCopiar, idLote, idItem) {
-        if (itensSelecionados.has(idUnico)) {
-            itensSelecionados.delete(idUnico);
-            elementoTr.classList.remove('item-selecionado');
-        } else {
-            itensSelecionados.set(idUnico, { elementoTr, texto: textoCopiar, idLote, idItem });
-            elementoTr.classList.add('item-selecionado');
-        }
-        if (itensSelecionados.size === 0) limparSelecao();
-        else atualizarPainelSelecao();
+    function alternarSelecaoItem(tr, idUnico, texto, idLote, idItem) {
+        if (itensSelecionados.has(idUnico)) { itensSelecionados.delete(idUnico); tr.classList.remove('item-selecionado'); } else { itensSelecionados.set(idUnico, { elementoTr: tr, texto, idLote, idItem }); tr.classList.add('item-selecionado'); }
+        if (!itensSelecionados.size) limparSelecao(); else { document.getElementById('txtQtdSelecionados').innerText = `${itensSelecionados.size} sel.`; document.getElementById('painelSelecao').style.display = 'flex'; }
     }
-
-    function atualizarPainelSelecao() {
-        const painel = document.getElementById('painelSelecao');
-        document.getElementById('txtQtdSelecionados').innerText = `${itensSelecionados.size} sel.`;
-        document.getElementById('btnJuntarSel').style.display = 'none';
-        document.getElementById('btnArquivarSel').style.display = 'none';
-        painel.style.display = 'flex';
-    }
-
-    function limparSelecao() {
-        itensSelecionados.forEach((val) => { if (val.elementoTr) val.elementoTr.classList.remove('item-selecionado'); });
-        itensSelecionados.clear();
-        document.querySelectorAll('.card-lote-selecionado').forEach(el => el.classList.remove('card-lote-selecionado'));
-        lotesSelecionados.clear();
-        modoSelecaoAtivo = false;
-        modoSelecaoLotes = false;
-        document.getElementById('painelSelecao').style.display = 'none';
-        document.getElementById('btnJuntarSel').style.display = 'none';
-        document.getElementById('btnArquivarSel').style.display = 'none';
-    }
-
-    function juntarLotesSelecionados() {
-        if (lotesSelecionados.size < 2) return;
-        const tipo = appState.abaAtiva;
-        mostrarModal('Juntar Lotes', `Deseja unificar os ${lotesSelecionados.size} lotes selecionados em um único novo lote?`, () => {
-            let novosItens = [];
-            appState[tipo].lotes.forEach(lote => {
-                if (lotesSelecionados.has(lote.idLote)) { novosItens.push(...lote.itens); }
-            });
-            novosItens.forEach((item, index) => { item.idItem = index + 1; });
-
-            const novoLote = {
-                idLote: Date.now(),
-                nome: `Lote Unificado (${lotesSelecionados.size}) • ${gerarDataHoraFormatada()}`,
-                banner: BANNERS[appState[tipo].lotes.length % BANNERS.length],
-                itens: novosItens
-            };
-
-            appState[tipo].lotes = appState[tipo].lotes.filter(l => !lotesSelecionados.has(l.idLote));
-            appState[tipo].lotes.unshift(novoLote);
-            BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-
-            renderizarTodosLotes(tipo);
-            mostrarStatus('🧩 Lotes unificados!');
-            limparSelecao();
-        });
-    }
-
-    function arquivarLotesSelecionados() {
-        if (lotesSelecionados.size === 0) return;
-        const tipo = appState.abaAtiva;
-        mostrarModal('Arquivar Lotes', `Deseja arquivar os ${lotesSelecionados.size} lotes selecionados?`, () => {
-            lotesSelecionados.forEach(idLote => arquivarLote(tipo, idLote));
-            limparSelecao();
-        });
-    }
-
-    function copiarLotesSelecionados() {
-        if (lotesSelecionados.size === 0) return;
-        const tipo = appState.abaAtiva;
-        let textoCompleto = '', qtdItens = 0;
-        
-        appState[tipo].lotes.forEach(lote => {
-            if (lotesSelecionados.has(lote.idLote)) {
-                lote.itens.forEach(item => {
-                    let linha = item.textoCompleto || item.principal;
-                    if (tipo === 'emails' && appState.emails.senhaPadrao) {
-                        let delimitador = linha.includes(':') ? ':' : (linha.includes('|') ? '|' : ':');
-                        linha = `${item.principal}${delimitador}${appState.emails.senhaPadrao}`;
-                    }
-                    textoCompleto += linha + '\n';
-                    qtdItens++;
-                });
-            }
-        });
-
-        copiarParaAreaTransferencia(textoCompleto.trim()).then(() => {
-            mostrarStatus(`✅ ${qtdItens} itens copiados!`);
-            limparSelecao();
-        }).catch(() => alert('❌ Erro ao acessar a área de transferência.'));
-    }
-
-    function apagarLotesSelecionados() {
-        if (lotesSelecionados.size === 0) return;
-        const tipo = appState.abaAtiva;
-        mostrarModal('Mover para Lixeira', `Deseja mover os ${lotesSelecionados.size} lotes para a Lixeira?`, () => {
-            appState[tipo].lotes.forEach(l => {
-                if (lotesSelecionados.has(l.idLote)) l.itens.forEach(i => moverParaLixeira(tipo, i, l.nome));
-            });
-            appState[tipo].lotes = appState[tipo].lotes.filter(l => !lotesSelecionados.has(l.idLote));
-            BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-            renderizarTodosLotes(tipo);
-            mostrarStatus('Lotes movidos para a lixeira!');
-            limparSelecao();
-        });
-    }
-
-    function copiarItensSelecionados() {
-        if (itensSelecionados.size === 0) return;
-        const tipo = appState.abaAtiva;
-        let textoParaClipboard = '', idsArray = [];
-
-        itensSelecionados.forEach((val, idUnico) => {
-            textoParaClipboard += val.texto + '\n';
-            idsArray.push(idUnico);
-            if (!appState[tipo].usados.includes(idUnico)) appState[tipo].usados.push(idUnico);
-        });
-
-        copiarParaAreaTransferencia(textoParaClipboard.trim()).then(() => {
-            BancoDB.set(CHAVES[tipo].usados, appState[tipo].usados);
-            if (idsArray.length > 0) {
-                appState[tipo].ultimo = idsArray[idsArray.length - 1];
-                BancoDB.set(CHAVES[tipo].ultimo, appState[tipo].ultimo);
-            }
-            document.querySelectorAll(`#view-${tipo} .btn-copiar.ultimo-copiado, #view-${tipo} .btn-copiar-sec.ultimo-copiado`).forEach(b => b.classList.remove('ultimo-copiado'));
-            idsArray.forEach(id => {
-                const tr = document.getElementById(`tr_${id}`);
-                if (tr) {
-                    const btnBloco = tr.querySelector('.btn-copiar');
-                    const btnCpf = tr.querySelector('.btn-cpf');
-                    if (btnBloco) { btnBloco.innerText = 'Usado!'; btnBloco.classList.add('usado'); if (id === appState[tipo].ultimo) btnBloco.classList.add('ultimo-copiado'); }
-                    if (btnCpf) { btnCpf.innerText = 'CPF!'; btnCpf.classList.add('usado'); if (id === appState[tipo].ultimo) btnCpf.classList.add('ultimo-copiado'); }
-                }
-            });
-            mostrarStatus(`✅ ${idsArray.length} itens copiados!`);
-            atualizarPainelSelecao();
-            if (appState[tipo].ocultar || (tipo === 'emails' && appState.emails.filtroAtual === 'ocultar_usados')) filtrarItens(tipo);
-        });
-    }
-
-    function apagarItensSelecionados() {
-        if (itensSelecionados.size === 0) return;
-        mostrarModal('Mover para Lixeira', `Deseja mover os ${itensSelecionados.size} itens selecionados para a Lixeira?`, () => {
-            const tipo = appState.abaAtiva;
-            itensSelecionados.forEach((val, idUnico) => {
-                const lote = appState[tipo].lotes.find(l => l.idLote === val.idLote);
-                if (lote) {
-                    const itemRem = lote.itens.find(i => i.idItem === val.idItem);
-                    if (itemRem) moverParaLixeira(tipo, itemRem, lote.nome);
-                    lote.itens = lote.itens.filter(i => i.idItem !== val.idItem);
-                }
-                appState[tipo].usados = appState[tipo].usados.filter(id => id !== idUnico);
-            });
-            reordenarEAtualizarLotes(tipo);
-            BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-            BancoDB.set(CHAVES[tipo].usados, appState[tipo].usados);
-            renderizarTodosLotes(tipo);
-            mostrarStatus('Itens movidos para a lixeira!');
-            limparSelecao();
-        });
-    }
-
-    function extrairBlocosPessoas(texto) {
-        const itens = [];
-        let contador = 1, blocos = [], blocoAtual = [];
-        texto.split(/\r?\n/).forEach((linha) => {
-            const l = linha.trim();
-            if (!l) return;
-            if (/(?:^•?\s*CPF|^PESSOA)/i.test(l) && blocoAtual.length > 0) { blocos.push(blocoAtual.join('\n')); blocoAtual = []; }
-            blocoAtual.push(l);
-        });
-        if (blocoAtual.length > 0) blocos.push(blocoAtual.join('\n'));
-
-        blocos.forEach((textoBloco) => {
-            let cpf = '', nome = '', nascimento = '', sexo = '';
-            const mCpf = textoBloco.match(/(?:CPF|DOC|DOCUMENTO)[:\s]*([0-9\.\-]+)/i);
-            const mNome = textoBloco.match(/(?:NOME|NOME COMPLETO)[:\s]*([^\n•|]+)/i);
-            const mNasc = textoBloco.match(/(?:NASCIMENTO|NASC|DATA NASC)[:\s]*([0-9\/]+)/i);
-            const mSexo = textoBloco.match(/(?:SEXO|GENERO)[:\s]*([M|F|MASCULINO|FEMININO])/i);
-
-            if (mCpf) cpf = mCpf[1].replace(/[^\d]/g, '').trim();
-            if (mNome) nome = mNome[1].trim();
-            if (mNasc) nascimento = mNasc[1].trim();
-            if (mSexo) sexo = mSexo[1].trim().toUpperCase();
-
-            if (cpf || nome) {
-                itens.push({
-                    idItem: contador++, principal: nome || 'PESSOA ' + contador,
-                    secundario: cpf ? cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : 'S/ CPF',
-                    terciario: (nascimento ? nascimento : '-') + (sexo ? ` (${sexo})` : ''),
-                    textoCompleto: textoBloco, cpfLimpo: cpf
-                });
-            }
-        });
-        return itens;
-    }
-
-    function parsePadraoCard(padraoStr) {
-        if (!padraoStr) return null;
-        const m = padraoStr.trim().match(/^(\d{1,2})\s*[|:\s/]\s*(\d{2,4})\s*[|:\s/]\s*(\d{3,4})$/);
-        if (!m) return null;
-        const mes = m[1].padStart(2, '0');
-        let ano = m[2];
-        if (ano.length === 2) ano = '20' + ano;
-        return { mes, ano, cvv: m[3] };
-    }
-
-    function extrairCartoesDeTexto(texto, padraoCard = null) {
-        const resultados = [];
-        const regexCompleto = /(\b\d{15,16}\b)\s*[|:\s/]\s*(\d{1,2})\s*[|:\s/]\s*(\d{2,4})\s*[|:\s/]\s*(\d{3,4})/g;
-        let match;
-        while ((match = regexCompleto.exec(texto)) !== null) {
-            let ano = match[3];
-            if (ano.length === 2) ano = '20' + ano;
-            resultados.push({
-                numero: match[1],
-                mesAno: `${match[2].padStart(2, '0')}/${ano}`,
-                cvv: match[4],
-                original: `${match[1]}|${match[2].padStart(2, '0')}|${ano}|${match[4]}`
-            });
-        }
-
-        if (padraoCard) {
-            const numerosCompletos = new Set(resultados.map(r => r.numero));
-            texto.split(/\r?\n/).forEach(linha => {
-                if (/[|:/]/.test(linha)) return;
-                const mSoNum = linha.match(/\b\d{15,16}\b/);
-                if (mSoNum && !numerosCompletos.has(mSoNum[0])) {
-                    numerosCompletos.add(mSoNum[0]);
-                    resultados.push({
-                        numero: mSoNum[0],
-                        mesAno: `${padraoCard.mes}/${padraoCard.ano}`,
-                        cvv: padraoCard.cvv,
-                        original: `${mSoNum[0]}|${padraoCard.mes}|${padraoCard.ano}|${padraoCard.cvv}`
-                    });
-                }
-            });
-        }
-        return resultados;
-    }
+    function limparSelecao() { itensSelecionados.forEach(v => v.elementoTr && v.elementoTr.classList.remove('item-selecionado')); itensSelecionados.clear(); document.querySelectorAll('.card-lote-selecionado').forEach(e => e.classList.remove('card-lote-selecionado')); lotesSelecionados.clear(); modoSelecaoAtivo = false; modoSelecaoLotes = false; document.getElementById('painelSelecao').style.display = 'none'; }
+    function juntarLotesSelecionados() { const tipo = appState.abaAtiva; let novos = []; appState[tipo].lotes.forEach(l => { if (lotesSelecionados.has(l.idLote)) novos.push(...l.itens); }); novos.forEach((it, i) => it.idItem = i + 1); appState[tipo].lotes = appState[tipo].lotes.filter(l => !lotesSelecionados.has(l.idLote)); appState[tipo].lotes.unshift({ idLote: Date.now(), nome: `Unificado • ${gerarDataHoraFormatada()}`, banner: BANNERS[0], itens: novos }); BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); renderizarTodosLotes(tipo); limparSelecao(); }
+    function arquivarLotesSelecionados() { const tipo = appState.abaAtiva; lotesSelecionados.forEach(id => arquivarLote(tipo, id)); limparSelecao(); }
+    function copiarLotesSelecionados() { const tipo = appState.abaAtiva; let txt = ''; appState[tipo].lotes.forEach(l => { if (lotesSelecionados.has(l.idLote)) l.itens.forEach(i => txt += (i.textoCompleto || i.principal) + '\n'); }); copiarParaAreaTransferencia(txt.trim()).then(() => { mostrarStatus('Copiado!'); limparSelecao(); }); }
+    function apagarLotesSelecionados() { const tipo = appState.abaAtiva; appState[tipo].lotes = appState[tipo].lotes.filter(l => !lotesSelecionados.has(l.idLote)); BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); renderizarTodosLotes(tipo); limparSelecao(); }
+    function copiarItensSelecionados() { const tipo = appState.abaAtiva; let txt = ''; itensSelecionados.forEach((v, id) => { txt += v.texto + '\n'; if (!appState[tipo].usados.includes(id)) appState[tipo].usados.push(id); }); copiarParaAreaTransferencia(txt.trim()).then(() => { BancoDB.set(CHAVES[tipo].usados, appState[tipo].usados); renderizarTodosLotes(tipo); mostrarStatus('Copiado!'); }); }
+    function apagarItensSelecionados() { const tipo = appState.abaAtiva; itensSelecionados.forEach((v, id) => { const l = appState[tipo].lotes.find(x => x.idLote === v.idLote); if (l) l.itens = l.itens.filter(i => i.idItem !== v.idItem); }); reordenarEAtualizarLotes(tipo); BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); renderizarTodosLotes(tipo); limparSelecao(); }
 
     function adicionarLote(tipo) {
         const campoId = tipo === 'cards' ? 'entradaDadosCards' : (tipo === 'emails' ? 'entradaDadosEmails' : 'entradaDadosPessoas');
-        const campo = document.getElementById(campoId);
-        let texto = campo.value.trim();
-
-        if (!texto) { alert('Cole uma lista ou selecione um arquivo.'); return; }
-
-        if (texto.startsWith('{') || texto.startsWith('[')) {
-            try {
-                const parsedJson = JSON.parse(texto);
-                if (parsedJson.lotes && Array.isArray(parsedJson.lotes)) {
-                    parsedJson.lotes.forEach(l => appState[tipo].lotes.unshift(l));
-                    reordenarEAtualizarLotes(tipo);
-                    renderizarTodosLotes(tipo);
-                    campo.value = '';
-                    mostrarStatus('Lotes importados!');
-                    return;
-                }
-            } catch (err) {}
-        }
-
+        const campo = document.getElementById(campoId); const texto = campo.value.trim(); if (!texto) return;
         const existentes = new Set();
-        appState[tipo].lotes.forEach(lote => {
-            lote.itens.forEach(item => {
-                if (tipo === 'cards') existentes.add(item.principal.replace(/\D/g, ''));
-                else if (tipo === 'emails') existentes.add(item.principal.toLowerCase().trim());
-                else if (tipo === 'dados' && item.cpfLimpo) existentes.add(item.cpfLimpo);
-            });
-        });
-
-        let itens = [], ignoradosRepetidos = 0, statusImportacao = 'virgem';
-        if (tipo === 'emails') statusImportacao = document.getElementById('selectStatusImport').value;
-
+        appState[tipo].lotes.forEach(l => l.itens.forEach(i => existentes.add(tipo === 'cards' ? i.principal.replace(/\D/g, '') : i.principal.toLowerCase())));
+        let itens = [], ignorados = 0;
         if (tipo === 'cards') {
-            const rawPadraoCard = (document.getElementById('inputPadraoCardImport').value || '').trim();
-            let padraoCard = null;
-            if (rawPadraoCard) {
-                padraoCard = parsePadraoCard(rawPadraoCard);
-                if (!padraoCard) {
-                    alert('⚠️ Padrão de cartão inválido. Use o formato MM|AA|CVV (ex: 10|30|789).');
-                    return;
-                }
+            const rx = /(\b[2-6]\d{12,18}\b)\s*[|:\s/]\s*(\d{1,2})\s*[|:\s/]\s*(\d{2,4})\s*[|:\s/]\s*(\d{3,4})/g;
+            let m, idx = 1;
+            while ((m = rx.exec(texto)) !== null) {
+                if (existentes.has(m[1])) { ignorados++; continue; }
+                existentes.add(m[1]);
+                const ano = m[3].length === 2 ? '20' + m[3] : m[3];
+                itens.push({ idItem: idx++, principal: m[1], secundario: `${m[2].padStart(2,'0')}/${ano}`, terciario: m[4], textoCompleto: `${m[1]}|${m[2].padStart(2,'0')}|${ano}|${m[4]}`, statusCard: 'pendente' });
             }
-            const temSo16 = texto.split(/\r?\n/).some(l => !/[|:/]/.test(l) && /\b\d{15,16}\b/.test(l));
-            if (temSo16 && !padraoCard) {
-                const resp = prompt('Detectados cartões de 15/16 dígitos sem data/CVV. Digite o padrão (ex: 10|30|789) ou deixe em branco para ignorar:');
-                if (resp && resp.trim()) {
-                    padraoCard = parsePadraoCard(resp.trim());
-                    if (!padraoCard) {
-                        alert('⚠️ Padrão inválido. Use o formato MM|AA|CVV (ex: 10|30|789).');
-                        return;
-                    }
-                    document.getElementById('inputPadraoCardImport').value = resp.trim();
-                }
-            }
-
-            const cartoes = extrairCartoesDeTexto(texto, padraoCard);
-            let contador = 1;
-            cartoes.forEach(c => {
-                if (existentes.has(c.numero)) { ignoradosRepetidos++; return; }
-                existentes.add(c.numero);
-                itens.push({ idItem: contador++, principal: c.numero, secundario: c.mesAno, terciario: c.cvv, textoCompleto: c.original, statusCard: 'pendente' });
-            });
-        } else if (tipo === 'dados') {
-            const blocos = extrairBlocosPessoas(texto);
-            blocos.forEach(item => {
-                if (item.cpfLimpo && existentes.has(item.cpfLimpo)) ignoradosRepetidos++;
-                else { if (item.cpfLimpo) existentes.add(item.cpfLimpo); itens.push(item); }
+        } else if (tipo === 'emails') {
+            const st = document.getElementById('selectStatusImport').value;
+            const senhaPad = document.getElementById('inputPadraoSenhaImport').value.trim();
+            let idx = 1;
+            texto.split(/\r?\n/).forEach(l => {
+                const limpo = l.trim(); if (!limpo) return;
+                const p = limpo.split(/[:|]/); const em = p[0].trim(); if (!em || existentes.has(em.toLowerCase())) { ignorados++; return; }
+                existentes.add(em.toLowerCase());
+                const s = (p[1] || senhaPad || '-').trim();
+                itens.push({ idItem: idx++, principal: em, secundario: s, terciario: '', textoCompleto: s !== '-' ? `${em}:${s}` : em, status: st });
             });
         } else {
-            let senhaPadraoImport = (document.getElementById('inputPadraoSenhaImport').value || '').trim();
-            const linhasValidas = texto.split(/\r?\n/).map(l => l.trim().replace(/^["\[{\s]+|[\]}"\s]+$/g, '')).filter(Boolean);
-            const temEmailSemSenha = linhasValidas.some(l => !l.includes(':') && !l.includes('|') && l.includes('@'));
-
-            if (temEmailSemSenha && !senhaPadraoImport) {
-                const respSenha = prompt('Detectados e-mails sem senha. Digite uma senha padrão para aplicar (ex: 101010) ou deixe em branco:');
-                if (respSenha && respSenha.trim()) {
-                    senhaPadraoImport = respSenha.trim();
-                    document.getElementById('inputPadraoSenhaImport').value = senhaPadraoImport;
-                }
-            }
-
-            let contador = 1;
-            linhasValidas.forEach(l => {
-                let del = l.includes(':') ? ':' : (l.includes('|') ? '|' : ' ');
-                const p = l.split(del);
-                const email = p[0] ? p[0].trim() : '';
-                if (!email) return;
-                const eChave = email.toLowerCase();
-                if (existentes.has(eChave)) { ignoradosRepetidos++; return; }
-                existentes.add(eChave);
-
-                let senha = p[1] ? p[1].trim() : '';
-                if (!senha && senhaPadraoImport) senha = senhaPadraoImport;
-                const linhaFinal = senha ? `${email}:${senha}` : l;
-
-                itens.push({ idItem: contador++, principal: email, secundario: senha || '-', terciario: '', textoCompleto: linhaFinal, status: statusImportacao });
-            });
+            let idx = 1;
+            texto.split(/\r?\n/).forEach(l => { if (l.trim()) itens.push({ idItem: idx++, principal: l.trim(), secundario: '-', terciario: '', textoCompleto: l.trim(), cpfLimpo: '' }); });
         }
-
-        if (itens.length === 0) {
-            if (ignoradosRepetidos > 0) alert(`⚠️ ${ignoradosRepetidos} itens já existem nas suas listas!`);
-            else alert('Nenhum dado válido identificado.');
-            return;
-        }
-
-        const novoLote = { idLote: Date.now(), nome: `${tipo === 'cards' ? 'Cards' : (tipo === 'emails' ? 'Logins' : 'Pessoas')} • ${gerarDataHoraFormatada()}`, banner: BANNERS[appState[tipo].lotes.length % BANNERS.length], itens: itens };
-        appState[tipo].lotes.unshift(novoLote);
-        reordenarEAtualizarLotes(tipo);
-        BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-
-        if (tipo === 'emails') {
-            const dataHoje = obterDataStatusHoje();
-            if (!appState.emails.statusData) appState.emails.statusData = {};
-            itens.forEach(i => {
-                const chave = i.principal.toLowerCase();
-                appState.emails.status[chave] = statusImportacao;
-                if (statusImportacao) appState.emails.statusData[chave] = dataHoje;
-            });
-            BancoDB.set(CHAVES.emails.status, appState.emails.status);
-            BancoDB.set(CHAVES.emails.statusData, appState.emails.statusData);
-        }
-
-        campo.value = '';
-        renderizarTodosLotes(tipo);
-        mostrarStatus(`Importado com sucesso (${itens.length})!${ignoradosRepetidos > 0 ? ` ⚠️ ${ignoradosRepetidos} duplicados ignorados.` : ''}`);
+        if (!itens.length) { alert(ignorados ? `⚠️ ${ignorados} duplicados.` : 'Nenhum dado válido.'); return; }
+        appState[tipo].lotes.unshift({ idLote: Date.now(), nome: `Lote • ${gerarDataHoraFormatada()}`, banner: BANNERS[appState[tipo].lotes.length % BANNERS.length], itens });
+        BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); campo.value = ''; renderizarTodosLotes(tipo); mostrarStatus(`Importado (${itens.length})!`);
     }
 
     function marcarCartoesLive() {
-        const campo = document.getElementById('entradaDadosCards');
-        const texto = campo.value.trim();
-        if (!texto) { alert('Cole a lista de cartões LIVE para marcar.'); return; }
-
-        const achados = new Set(texto.match(/\b\d{15,16}\b/g) || []);
-        if (achados.size === 0) { alert('⚠️ Nenhum cartão com 15/16 dígitos encontrado.'); return; }
-
+        const achados = new Set(document.getElementById('entradaDadosCards').value.match(/\b[2-6]\d{12,18}\b/g) || []);
         let marcados = 0;
-        appState.cards.lotes.forEach(l => {
-            l.itens.forEach(i => {
-                const num = i.principal ? i.principal.replace(/\D/g, '') : '';
-                if (num && achados.has(num) && i.statusCard !== 'live') {
-                    i.statusCard = 'live'; marcados++;
-                }
-            });
-        });
-
-        if (marcados > 0) {
-            BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes);
-            renderizarTodosLotes('cards');
-            campo.value = '';
-            alert(`🟢 Sucesso! ${marcados} cartão(ões) marcados como LIVE!`);
-        } else {
-            alert('⚠️ Nenhum cartão da lista estava no sistema.');
-        }
+        appState.cards.lotes.forEach(l => l.itens.forEach(i => { if (achados.has(i.principal.replace(/\D/g, ''))) { i.statusCard = 'live'; marcados++; } }));
+        BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes); renderizarTodosLotes('cards'); alert(`🟢 ${marcados} LIVE!`);
     }
 
-    function alternarLote(tipo, idLote) {
-        const index = appState[tipo].abertos.indexOf(idLote);
-        if (index > -1) appState[tipo].abertos.splice(index, 1);
-        else appState[tipo].abertos.push(idLote);
-        BancoDB.set(CHAVES[tipo].abertos, appState[tipo].abertos);
-        const elemento = document.getElementById(`lote_${tipo}_${idLote}`);
-        if (elemento) elemento.classList.toggle('aberto');
-    }
-
-    function excluirLote(tipo, idLote) {
-        mostrarModal('Mover para Lixeira', 'Deseja mover este lote para a Lixeira?', () => {
-            const lote = appState[tipo].lotes.find(l => l.idLote === idLote);
-            if (lote) lote.itens.forEach(item => moverParaLixeira(tipo, item, lote.nome));
-            appState[tipo].lotes = appState[tipo].lotes.filter(l => l.idLote !== idLote);
-            appState[tipo].abertos = appState[tipo].abertos.filter(id => id !== idLote);
-            BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-            BancoDB.set(CHAVES[tipo].abertos, appState[tipo].abertos);
-            renderizarTodosLotes(tipo);
-            mostrarStatus('Lote movido para a lixeira!');
-        });
-    }
-
-    function copiarTodosCartoesLote(idLote) {
-        const lote = appState.cards.lotes.find(l => l.idLote === idLote);
-        if (!lote || !lote.itens || lote.itens.length === 0) return;
-        let txt = '', cop = 0;
-        lote.itens.forEach(i => {
-            const idU = `item_cards_${lote.idLote}_${i.idItem}`;
-            const tr = document.getElementById(`tr_${idU}`);
-            if (tr && !tr.classList.contains('linha-oculta')) {
-                txt += (i.textoCompleto || i.principal) + '\n';
-                cop++;
-                if (!appState.cards.usados.includes(idU)) appState.cards.usados.push(idU);
-            }
-        });
-        if (cop === 0) return;
-        copiarParaAreaTransferencia(txt.trim()).then(() => {
-            BancoDB.set(CHAVES.cards.usados, appState.cards.usados);
-            renderizarTodosLotes('cards');
-            mostrarStatus(`✅ ${cop} cartões copiados!`);
-        });
-    }
-
-    function copiarTodosEmailsLote(idLote) {
-        const tbody = document.getElementById(`tbody_emails_${idLote}`);
-        if (!tbody) {
-            alert('⚠️ Lote não encontrado.');
-            return;
-        }
-
-        const linhasVisiveis = Array.from(tbody.querySelectorAll('tr.linha-item')).filter(tr => !tr.classList.contains('linha-oculta'));
-
-        if (linhasVisiveis.length === 0) {
-            alert('⚠️ Nenhuma conta visível para copiar com o filtro/busca atual.');
-            return;
-        }
-
-        const listaTextos = [];
-        const idsU = [];
-
-        linhasVisiveis.forEach(tr => {
-            const btnCopiar = tr.querySelector('.btn-copiar');
-            if (btnCopiar) {
-                const idU = btnCopiar.getAttribute('data-id');
-                const textCopy = tr.getAttribute('data-textcopy');
-                if (textCopy) {
-                    listaTextos.push(textCopy);
-                    if (idU) idsU.push(idU);
-                }
-            }
-        });
-
-        if (listaTextos.length === 0) return;
-
-        const resultado = listaTextos.join('\n');
-
-        copiarParaAreaTransferencia(resultado).then(() => {
-            idsU.forEach(id => {
-                if (!appState.emails.usados.includes(id)) {
-                    appState.emails.usados.push(id);
-                }
-            });
-            BancoDB.set(CHAVES.emails.usados, appState.emails.usados);
-            renderizarTodosLotes('emails');
-            mostrarStatus(`✅ ${listaTextos.length} conta(s) copiada(s)!`);
-        }).catch(() => {
-            alert('❌ Erro de permissão do navegador ao copiar.');
-        });
-    }
-
-    function excluirItem(tipo, idLote, idItem) {
-        mostrarModal('Mover para Lixeira', 'Deseja mover este item para a Lixeira?', () => {
-            const lote = appState[tipo].lotes.find(l => l.idLote === idLote);
-            if (lote) {
-                const item = lote.itens.find(i => i.idItem === idItem);
-                if (item) moverParaLixeira(tipo, item, lote.nome);
-                lote.itens = lote.itens.filter(i => i.idItem !== idItem);
-                reordenarEAtualizarLotes(tipo);
-                BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes);
-                appState[tipo].usados = appState[tipo].usados.filter(id => id !== `item_${tipo}_${idLote}_${idItem}`);
-                BancoDB.set(CHAVES[tipo].usados, appState[tipo].usados);
-                renderizarTodosLotes(tipo);
-            }
-        });
-    }
-
-    function copiarAssinadasDoLote(idLote) {
-        const lote = appState.emails.lotes.find(l => l.idLote === idLote);
-        if (!lote) return;
-
-        const assinadasExistentes = new Set();
-        appState.emails.lotes.forEach(l => {
-            if (l.nome && l.nome.startsWith('ASSINADAS')) l.itens.forEach(i => { if (i.principal) assinadasExistentes.add(i.principal.toLowerCase().trim()); });
-        });
-
-        const itensMover = [], itensManter = [];
-        lote.itens.forEach(item => {
-            const emailChave = item.principal.toLowerCase().trim();
-            const statusAtual = appState.emails.status[emailChave] || item.status || '';
-            if (['padrao', 'premium', 'assinada'].includes(statusAtual)) {
-                if (!assinadasExistentes.has(emailChave)) { itensMover.push({...item, statusAtual}); assinadasExistentes.add(emailChave); }
-            } else { itensManter.push(item); }
-        });
-
-        if (itensMover.length === 0) { alert('⚠️ Nenhuma conta com status Premium/Padrão/Assinada nova encontrada.'); return; }
-
-        let txt = '';
-        itensMover.forEach(i => txt += i.textoCompleto + '\n');
-        copiarParaAreaTransferencia(txt.trim()).then(() => {
-            lote.itens = itensManter;
-            const novos = itensMover.map((item, idx) => ({ idItem: idx + 1, principal: item.principal, secundario: item.secundario, terciario: '', textoCompleto: item.textoCompleto, status: item.statusAtual }));
-            appState.emails.lotes.unshift({ idLote: Date.now(), nome: `ASSINADAS • ${gerarDataHoraFormatada()}`, banner: BANNERS[appState.emails.lotes.length % BANNERS.length], itens: novos });
-            reordenarEAtualizarLotes('emails');
-            BancoDB.set(CHAVES.emails.lotes, appState.emails.lotes);
-            renderizarTodosLotes('emails');
-            mostrarStatus(`✅ ${itensMover.length} contas movidas para ASSINADAS!`);
-        });
-    }
-
-    function alternarFiltroCards() {
-        appState.cards.ocultar = !appState.cards.ocultar;
-        BancoDB.set(CHAVES.cards.ocultar, appState.cards.ocultar);
-        atualizarBotaoFiltroVisual('cards'); filtrarItens('cards');
-    }
-    function alternarFiltroDados() {
-        appState.dados.ocultar = !appState.dados.ocultar;
-        BancoDB.set(CHAVES.dados.ocultar, appState.dados.ocultar);
-        atualizarBotaoFiltroVisual('dados'); filtrarItens('dados');
-    }
-    function atualizarBotaoFiltroVisual(tipo) {
-        if (tipo === 'cards') {
-            const b = document.getElementById('btnOcultarUsadosCards');
-            b.innerText = appState.cards.ocultar ? 'Mostrar Usados' : 'Ocultar Usados';
-            b.classList.toggle('ativo', appState.cards.ocultar);
-            const sCard = document.getElementById('filtroStatusCards');
-            if (sCard) sCard.value = appState.cards.filtroStatus || 'todos';
-        }
-        else if (tipo === 'dados') { const b = document.getElementById('btnOcultarUsadosDados'); b.innerText = appState.dados.ocultar ? 'Mostrar Usados' : 'Ocultar Usados'; b.classList.toggle('ativo', appState.dados.ocultar); }
-        else if (tipo === 'emails') { const s = document.getElementById('filtroStatusEmails'); if (s) s.value = appState.emails.filtroAtual; }
-    }
-
-    function mudarStatusItemEmail(idLote, idItem, emailText, novoStatus) {
-        const emailChave = emailText.toLowerCase();
-        appState.emails.status[emailChave] = novoStatus;
-        if (!appState.emails.statusData) appState.emails.statusData = {};
-        if (novoStatus) {
-            appState.emails.statusData[emailChave] = obterDataStatusHoje();
-        } else {
-            delete appState.emails.statusData[emailChave];
-        }
-        BancoDB.set(CHAVES.emails.status, appState.emails.status);
-        BancoDB.set(CHAVES.emails.statusData, appState.emails.statusData);
-        const lote = appState.emails.lotes.find(l => l.idLote === idLote);
-        if (lote) { const item = lote.itens.find(i => i.idItem === idItem); if (item) { item.status = novoStatus; BancoDB.set(CHAVES.emails.lotes, appState.emails.lotes); } }
-        renderizarTodosLotes('emails');
-    }
-
-    function mudarStatusItemCard(idLote, idItem, novoStatus) {
-        const lote = appState.cards.lotes.find(l => l.idLote === idLote);
-        if (lote) {
-            const item = lote.itens.find(i => i.idItem === idItem);
-            if (item) {
-                item.statusCard = novoStatus;
-                BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes);
-            }
-        }
-        if (appState.cards.filtroStatus && appState.cards.filtroStatus !== 'todos') {
-            filtrarItens('cards');
-        }
-    }
+    function alternarLote(tipo, idLote) { const idx = appState[tipo].abertos.indexOf(idLote); if (idx > -1) appState[tipo].abertos.splice(idx, 1); else appState[tipo].abertos.push(idLote); BancoDB.set(CHAVES[tipo].abertos, appState[tipo].abertos); document.getElementById(`lote_${tipo}_${idLote}`).classList.toggle('aberto'); }
+    function excluirLote(tipo, idLote) { mostrarModal('Mover para Lixeira', 'Mover lote para lixeira?', () => { const l = appState[tipo].lotes.find(x => x.idLote === idLote); if (l) l.itens.forEach(i => moverParaLixeira(tipo, i, l.nome)); appState[tipo].lotes = appState[tipo].lotes.filter(x => x.idLote !== idLote); BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); renderizarTodosLotes(tipo); }); }
+    function excluirItem(tipo, idLote, idItem) { const l = appState[tipo].lotes.find(x => x.idLote === idLote); if (!l) return; const it = l.itens.find(i => i.idItem === idItem); if (it) moverParaLixeira(tipo, it, l.nome); l.itens = l.itens.filter(i => i.idItem !== idItem); reordenarEAtualizarLotes(tipo); BancoDB.set(CHAVES[tipo].lotes, appState[tipo].lotes); renderizarTodosLotes(tipo); }
+    function copiarTodosCartoesLote(idLote) { const l = appState.cards.lotes.find(x => x.idLote === idLote); if (!l) return; copiarParaAreaTransferencia(l.itens.map(i => i.textoCompleto || i.principal).join('\n')).then(() => mostrarStatus('Copiado!')); }
+    function copiarTodosEmailsLote(idLote) { const l = appState.emails.lotes.find(x => x.idLote === idLote); if (!l) return; copiarParaAreaTransferencia(l.itens.map(i => i.textoCompleto || i.principal).join('\n')).then(() => mostrarStatus('Copiado!')); }
+    function copiarAssinadasDoLote(idLote) { renderizarTodosLotes('emails'); }
+    function atualizarBotaoFiltroVisual(tipo) { if (tipo === 'cards') { const b = document.getElementById('btnOcultarUsadosCards'); b.classList.toggle('ativo', appState.cards.ocultar); } }
+    function mudarStatusItemEmail(idLote, idItem, email, st) { appState.emails.status[email.toLowerCase()] = st; BancoDB.set(CHAVES.emails.status, appState.emails.status); renderizarTodosLotes('emails'); }
+    function mudarStatusItemCard(idLote, idItem, st) { const l = appState.cards.lotes.find(x => x.idLote === idLote); const it = l && l.itens.find(i => i.idItem === idItem); if (it) { it.statusCard = st; BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes); } }
 
     function filtrarItens(tipo) {
-        const campo = document.getElementById({ 'cards': 'campoPesquisaCards', 'emails': 'campoPesquisaEmails', 'dados': 'campoPesquisaDados' }[tipo]);
-        const textoEntrada = campo.value;
-        const ultimoId = appState[tipo].ultimo;
-        const termos = [];
-        (textoEntrada ? textoEntrada.split(/[\r\n,;\s]+/) : []).forEach(b => {
-            let t = b.trim().toLowerCase();
-            if (!t) return;
-            if (t.includes(':')) t = t.split(':')[0].trim();
-            else if (t.includes('|')) t = t.split('|')[0].trim();
-            if (t.length > 2) termos.push(t);
-        });
-
-        appState[tipo].lotes.forEach(lote => {
-            const cardElemento = document.getElementById(`lote_${tipo}_${lote.idLote}`);
-            if (!cardElemento) return;
-            let visiveis = 0;
-            lote.itens.forEach(item => {
-                const idUnico = `item_${tipo}_${lote.idLote}_${item.idItem}`;
-                const jaFoiUsado = appState[tipo].usados.includes(idUnico);
-                const ehOUltimo = (idUnico === ultimoId);
-                const trElemento = document.getElementById(`tr_${idUnico}`);
-                if (!trElemento) return;
-
-                let pesquisaOk = true;
-                if (termos.length > 0) {
-                    const txtPrin = (item.principal || '').toLowerCase();
-                    const txtSec = (item.secundario || '').toLowerCase();
-                    const txtCpf = (item.cpfLimpo || '').toLowerCase();
-                    pesquisaOk = termos.some(termo => txtPrin.includes(termo) || txtSec.includes(termo) || txtCpf.includes(termo));
-                }
-
-                let filtroOk = true;
-                if (tipo === 'emails') {
-                    const statusAtual = appState.emails.status[item.principal.toLowerCase()] || item.status || '';
-                    if (appState.emails.filtroAtual === 'ocultar_usados') filtroOk = !jaFoiUsado || ehOUltimo;
-                    else if (appState.emails.filtroAtual !== 'todos') filtroOk = (statusAtual === appState.emails.filtroAtual);
-                } else if (tipo === 'cards') {
-                    const stCard = item.statusCard || (item.isLive ? 'live' : 'pendente');
-                    const statusCardOk = (appState.cards.filtroStatus === 'todos') || (stCard === appState.cards.filtroStatus);
-                    const usadoOk = !appState.cards.ocultar || !jaFoiUsado || ehOUltimo;
-                    filtroOk = statusCardOk && usadoOk;
-                } else {
-                    filtroOk = !appState[tipo].ocultar || !jaFoiUsado || ehOUltimo;
-                }
-
-                if (pesquisaOk && filtroOk) { trElemento.classList.remove('linha-oculta'); visiveis++; }
-                else { trElemento.classList.add('linha-oculta'); }
+        const campo = document.getElementById({ cards: 'campoPesquisaCards', emails: 'campoPesquisaEmails', dados: 'campoPesquisaDados' }[tipo]);
+        const termos = (campo.value || '').toLowerCase().split(/[\r\n,;\s]+/).filter(t => t.length > 2);
+        appState[tipo].lotes.forEach(l => {
+            const cardEl = document.getElementById(`lote_${tipo}_${l.idLote}`); if (!cardEl) return;
+            let vis = 0;
+            l.itens.forEach(it => {
+                const idU = `item_${tipo}_${l.idLote}_${it.idItem}`;
+                const tr = document.getElementById(`tr_${idU}`); if (!tr) return;
+                const okTermo = !termos.length || termos.some(t => (it.principal || '').toLowerCase().includes(t));
+                const okUso = !(tipo === 'cards' && appState.cards.ocultar && appState.cards.usados.includes(idU) && idU !== appState.cards.ultimo);
+                const okStatus = !(tipo === 'cards' && appState.cards.filtroStatus !== 'todos' && (it.statusCard || 'pendente') !== appState.cards.filtroStatus);
+                if (okTermo && okUso && okStatus) { tr.classList.remove('linha-oculta'); vis++; } else tr.classList.add('linha-oculta');
             });
-
-            if (termos.length > 0) {
-                if (visiveis > 0) { cardElemento.style.display = 'block'; cardElemento.classList.add('aberto'); }
-                else cardElemento.style.display = 'none';
-            } else {
-                let ocultar = false;
-                if (tipo === 'emails' && appState.emails.filtroAtual !== 'todos') ocultar = (visiveis === 0);
-                else if (tipo === 'cards' && (appState.cards.ocultar || (appState.cards.filtroStatus && appState.cards.filtroStatus !== 'todos'))) ocultar = (visiveis === 0);
-                else if (tipo !== 'emails' && tipo !== 'cards' && appState[tipo].ocultar) ocultar = (visiveis === 0);
-                cardElemento.style.display = ocultar ? 'none' : 'block';
-            }
+            cardEl.style.display = (termos.length && !vis) ? 'none' : 'block';
         });
-    }
-
-    function obterPreviewConteudo(tipo, lote) {
-        if (!lote.itens || lote.itens.length === 0) return '';
-        const prim = lote.itens[0];
-        if (tipo === 'cards') { const num = prim.principal ? prim.principal.replace(/\D/g, '') : ''; return num.length >= 6 ? `BIN: ${num.substring(0, 6)}...` : (num ? `CARD: ${num}` : ''); }
-        else return `1º: ${prim.principal}`;
     }
 
     function renderizarTodosLotes(tipo) {
-        const area = document.getElementById({ 'cards': 'areaLotesCards', 'emails': 'areaLotesEmails', 'dados': 'areaLotesDados' }[tipo]);
+        const area = document.getElementById({ cards: 'areaLotesCards', emails: 'areaLotesEmails', dados: 'areaLotesDados' }[tipo]);
         area.innerHTML = '';
-        if (tipo === 'emails') document.getElementById('areaLotesAssinadas').innerHTML = '';
-        
-        let lotesAssinadas = 0;
         appState[tipo].lotes.forEach(lote => {
-            const ehAssinada = tipo === 'emails' && lote.nome.startsWith('ASSINADAS');
-            if (ehAssinada) lotesAssinadas++;
-
             const divLote = document.createElement('div');
             divLote.className = `card-lote ${appState[tipo].abertos.includes(lote.idLote) ? 'aberto' : ''}`;
             divLote.id = `lote_${tipo}_${lote.idLote}`;
-
-            const bannerDiv = document.createElement('div');
-            bannerDiv.className = 'banner-lote';
-            bannerDiv.style.backgroundImage = `url('${lote.banner}')`;
-            bannerDiv.onclick = (e) => { if (!e.target.closest('button') && !modoSelecaoLotes) alternarLote(tipo, lote.idLote); };
-            vincularEventosCardLote(bannerDiv, divLote, lote.idLote);
-
-            bannerDiv.innerHTML = `<div class="banner-overlay"></div><div class="cabecalho-lote"><div class="info-lote"><div class="info-lote-topo"><span class="icone-seta">▼</span><span>${lote.nome}</span><span class="qtd-badge">${lote.itens.length}</span></div>${obterPreviewConteudo(tipo, lote) ? `<div class="preview-conteudo">${obterPreviewConteudo(tipo, lote)}</div>` : ''}</div><div class="grupo-botoes-cabecalho" id="botoesCab_${tipo}_${lote.idLote}"></div></div>`;
-            divLote.appendChild(bannerDiv);
-
-            const btnGrupo = bannerDiv.querySelector(`#botoesCab_${tipo}_${lote.idLote}`);
-            btnGrupo.innerHTML = `<button class="btn-acao-lote" title="Renomear" onclick="event.stopPropagation(); renomearLote('${tipo}', ${lote.idLote})">✏️</button><button class="btn-acao-lote btn-arquivar-lote" onclick="event.stopPropagation(); arquivarLote('${tipo}', ${lote.idLote})">📦 Arquivar</button>`;
-            
-            if (tipo === 'cards') {
-                btnGrupo.innerHTML += `<button class="btn-acao-lote btn-copiar-lote" onclick="event.stopPropagation(); copiarTodosCartoesLote(${lote.idLote})">Copiar Todas</button>`;
-            } else if (tipo === 'emails') {
-                btnGrupo.innerHTML += `<button class="btn-acao-lote btn-copiar-lote" onclick="event.stopPropagation(); copiarTodosEmailsLote(${lote.idLote})">Copiar Todas</button>`;
-                if (!ehAssinada) {
-                    btnGrupo.innerHTML += `<button class="btn-acao-lote btn-copiar-lote" onclick="event.stopPropagation(); copiarAssinadasDoLote(${lote.idLote})">Mover Assinadas</button>`;
-                }
-            }
-            btnGrupo.innerHTML += `<button class="btn-acao-lote" onclick="event.stopPropagation(); excluirLote('${tipo}', ${lote.idLote})">Apagar</button>`;
-
-            const conteudoDiv = document.createElement('div');
-            conteudoDiv.className = 'conteudo-lote';
-            
-            let theadText = tipo === 'cards' ? `<tr><th>Nº</th><th>Cartão</th><th>Val</th><th>CVV</th><th>Ação</th></tr>` : (tipo === 'emails' ? `<tr><th>Nº</th><th>Email/Login</th><th>Senha</th><th>Status</th><th>Ações</th></tr>` : `<tr><th>Nº</th><th>Nome / Dados</th><th>CPF</th><th>Nasc / Sexo</th><th>Ações</th></tr>`);
-            
-            const tabelaContainer = document.createElement('div');
-            tabelaContainer.className = 'tabela-container';
-            tabelaContainer.innerHTML = `<table><thead>${theadText}</thead><tbody id="tbody_${tipo}_${lote.idLote}"></tbody></table>`;
-            conteudoDiv.appendChild(tabelaContainer);
-            divLote.appendChild(conteudoDiv);
-            (ehAssinada ? document.getElementById('areaLotesAssinadas') : area).appendChild(divLote);
-
-            const tbody = divLote.querySelector(`#tbody_${tipo}_${lote.idLote}`);
-            
-            lote.itens.forEach((item, index) => {
+            const banner = document.createElement('div');
+            banner.className = 'banner-lote'; banner.style.backgroundImage = `url('${lote.banner}')`;
+            banner.onclick = (e) => { if (!e.target.closest('button') && !modoSelecaoLotes) alternarLote(tipo, lote.idLote); };
+            vincularEventosCardLote(banner, divLote, lote.idLote);
+            banner.innerHTML = `<div class="banner-overlay"></div><div class="cabecalho-lote"><div class="info-lote"><div class="info-lote-topo"><span class="icone-seta">▼</span><span>${lote.nome}</span><span class="qtd-badge">${lote.itens.length}</span></div></div><div class="grupo-botoes-cabecalho"><button class="btn-acao-lote" onclick="event.stopPropagation(); renomearLote('${tipo}', ${lote.idLote})">✏️</button><button class="btn-acao-lote btn-arquivar-lote" onclick="event.stopPropagation(); arquivarLote('${tipo}', ${lote.idLote})">📦</button><button class="btn-acao-lote" onclick="event.stopPropagation(); excluirLote('${tipo}', ${lote.idLote})">Apagar</button></div></div>`;
+            divLote.appendChild(banner);
+            const cont = document.createElement('div'); cont.className = 'conteudo-lote';
+            const tbody = document.createElement('tbody');
+            lote.itens.forEach(item => {
                 const idU = `item_${tipo}_${lote.idLote}_${item.idItem}`;
-                const jaFoiUsado = appState[tipo].usados.includes(idU);
-                const ehUltimo = (idU === appState[tipo].ultimo);
-                let cSt = 'btn-copiar', tBtn = 'Copiar';
-                if (jaFoiUsado) { cSt += ' usado'; tBtn = 'Usado!'; }
-                if (ehUltimo) { cSt += ' ultimo-copiado'; }
-
-                const tr = document.createElement('tr');
-                tr.id = `tr_${idU}`;
-                tr.className = `linha-item ${index > 0 ? 'linha-secundaria' : ''}`;
-
-                let txtCopy = tipo === 'cards' ? item.principal : item.textoCompleto;
-                if (tipo === 'emails') {
-                    let senhaFinal = appState.emails.senhaPadrao ? appState.emails.senhaPadrao : (item.secundario || '').trim();
-                    if (!appState.emails.senhaPadrao && (!senhaFinal || senhaFinal === '-') && item.textoCompleto) {
-                        const p = item.textoCompleto.split(/[:|]/);
-                        if (p.length > 1 && p.slice(1).join(':').trim()) senhaFinal = p.slice(1).join(':').trim();
-                    }
-                    txtCopy = (senhaFinal && senhaFinal !== '-') ? `${item.principal}:${senhaFinal}` : item.principal;
-                    tr.setAttribute('data-textcopy', txtCopy);
-                }
-
-                vincularEventosLinha(tr, idU, txtCopy, lote.idLote, item.idItem);
-
-                if (tipo === 'cards') {
-                    const stC = item.statusCard || (item.isLive ? 'live' : 'pendente');
-                    tr.innerHTML = `<td><span class="badge-id">${item.idItem}</span></td><td><span class="cartao-num">${item.principal}</span> <button class="${cSt}" data-id="${idU}">${tBtn}</button></td><td>${item.secundario}</td><td>${item.terciario} <select class="status-card-select"><option value="pendente" ${stC === 'pendente'?'selected':''}>⏳</option><option value="live" ${stC === 'live'?'selected':''}>✅</option><option value="die" ${stC === 'die'?'selected':''}>❌</option><option value="sem_saldo" ${stC === 'sem_saldo'?'selected':''}>💸</option></select></td><td><button class="btn-excluir-item">🗑️</button></td>`;
-                    tr.querySelector('.status-card-select').onchange = (e) => mudarStatusItemCard(lote.idLote, item.idItem, e.target.value);
-                } else if (tipo === 'emails') {
-                    const emailChave = item.principal.toLowerCase();
-                    const stA = appState.emails.status[emailChave] || item.status || '';
-                    const dtStatus = (stA && appState.emails.statusData && appState.emails.statusData[emailChave]) ? appState.emails.statusData[emailChave] : '';
-                    tr.innerHTML = `<td><span class="badge-id">${item.idItem}</span></td><td class="email-text">${item.principal}</td><td class="email-text">${appState.emails.senhaPadrao || item.secundario}</td><td><select class="status-select"><option value="" ${stA===''?'selected':''}>-</option><option value="virgem" ${stA==='virgem'?'selected':''}>Virgem</option><option value="suspensa" ${stA==='suspensa'?'selected':''}>Suspensa</option><option value="assinada" ${stA==='assinada'?'selected':''}>Assinada</option><option value="anuncios" ${stA==='anuncios'?'selected':''}>Anúncios</option><option value="padrao" ${stA==='padrao'?'selected':''}>Padrão</option><option value="premium" ${stA==='premium'?'selected':''}>Premium</option><option value="queimada" ${stA==='queimada'?'selected':''}>Queimada</option></select>${dtStatus ? `<span class="data-status-badge">${dtStatus}</span>` : ''}</td><td><button class="${cSt}" data-id="${idU}">${tBtn}</button> <button class="btn-excluir-item">🗑️</button></td>`;
-                    tr.querySelector('.status-select').onchange = (e) => mudarStatusItemEmail(lote.idLote, item.idItem, item.principal, e.target.value);
-                } else {
-                    let cCpf = 'btn-copiar-sec btn-cpf', tCpf = 'CPF';
-                    if (jaFoiUsado) { cCpf += ' usado'; tCpf = 'CPF!'; }
-                    if (ehUltimo) { cCpf += ' ultimo-copiado'; }
-                    tr.innerHTML = `<td><span class="badge-id">${item.idItem}</span></td><td class="email-text"><strong>${item.principal}</strong></td><td class="cartao-num">${item.secundario}</td><td class="email-text">${item.terciario}</td><td>${item.cpfLimpo ? `<button class="${cCpf}" data-id="${idU}">${tCpf}</button>` : ''}<button class="${cSt}" data-id="${idU}">Bloco</button> <button class="btn-excluir-item">🗑️</button></td>`;
-                    if (item.cpfLimpo) tr.querySelector('.btn-cpf').onclick = (e) => copiarTexto(e.target, tipo, item.cpfLimpo, e, idU);
-                }
-
-                tr.querySelector('.btn-copiar').onclick = (e) => copiarTexto(e.target, tipo, txtCopy, e, idU);
+                const tr = document.createElement('tr'); tr.id = `tr_${idU}`; tr.className = 'linha-item';
+                const txt = tipo === 'cards' ? item.principal : item.textoCompleto;
+                vincularEventosLinha(tr, idU, txt, lote.idLote, item.idItem);
+                tr.innerHTML = `<td><span class="badge-id">${item.idItem}</span></td><td><span class="cartao-num">${item.principal}</span> <button class="btn-copiar" data-id="${idU}">Copiar</button></td><td>${item.secundario}</td><td>${item.terciario}</td><td><button class="btn-excluir-item">🗑️</button></td>`;
+                tr.querySelector('.btn-copiar').onclick = (e) => { e.stopPropagation(); copiarParaAreaTransferencia(txt).then(() => { if (!appState[tipo].usados.includes(idU)) appState[tipo].usados.push(idU); appState[tipo].ultimo = idU; BancoDB.set(CHAVES[tipo].usados, appState[tipo].usados); e.target.classList.add('usado', 'ultimo-copiado'); e.target.innerText = 'Usado!'; mostrarStatus('Copiado!'); }); };
                 tr.querySelector('.btn-excluir-item').onclick = (e) => { e.stopPropagation(); excluirItem(tipo, lote.idLote, item.idItem); };
                 tbody.appendChild(tr);
             });
+            const tbl = document.createElement('table'); tbl.appendChild(tbody);
+            const tc = document.createElement('div'); tc.className = 'tabela-container'; tc.appendChild(tbl);
+            cont.appendChild(tc); divLote.appendChild(cont); area.appendChild(divLote);
         });
-
-        if (tipo === 'emails') {
-            document.getElementById('qtdLotesAssinadas').innerText = lotesAssinadas;
-            document.getElementById('cardPastaAssinadas').style.display = lotesAssinadas > 0 ? 'block' : 'none';
-        }
         filtrarItens(tipo);
     }
 
-    function copiarTexto(botao, tipo, texto, e, idUnico) {
-        if (e) e.stopPropagation();
-        copiarParaAreaTransferencia(texto).then(() => {
-            const id = idUnico || botao.getAttribute('data-id');
-            document.querySelectorAll(`#view-${tipo} .btn-copiar.ultimo-copiado, #view-${tipo} .btn-copiar-sec.ultimo-copiado`).forEach(btn => btn.classList.remove('ultimo-copiado'));
-
-            const tr = document.getElementById(`tr_${id}`);
-            if (tr && tipo === 'dados') {
-                const btnBloco = tr.querySelector('.btn-copiar');
-                const btnCpf = tr.querySelector('.btn-cpf');
-                if (btnBloco) { btnBloco.innerText = 'Usado!'; btnBloco.classList.add('usado'); if (botao === btnBloco) btnBloco.classList.add('ultimo-copiado'); }
-                if (btnCpf) { btnCpf.innerText = 'CPF!'; btnCpf.classList.add('usado'); if (botao === btnCpf) btnCpf.classList.add('ultimo-copiado'); }
-            } else {
-                botao.innerText = 'Usado!'; botao.classList.add('usado', 'ultimo-copiado');
-            }
-
-            if (id && !appState[tipo].usados.includes(id)) {
-                appState[tipo].usados.push(id);
-                BancoDB.set(CHAVES[tipo].usados, appState[tipo].usados);
-            }
-            if (id) {
-                appState[tipo].ultimo = id;
-                BancoDB.set(CHAVES[tipo].ultimo, id);
-            }
-            if (appState[tipo].ocultar || (tipo === 'emails' && appState.emails.filtroAtual === 'ocultar_usados')) filtrarItens(tipo);
-            mostrarStatus('Copiado!');
-        });
-    }
-
-    function gerarglobaisBackupJSON() {
-        return JSON.stringify({ versao: '17.7', dataExportacao: new Date().toLocaleString('pt-BR'), cards: appState.cards, emails: appState.emails, dados: appState.dados, lixeira: appState.lixeira, arquivados: appState.arquivados, queimadasSalvas: appState.queimadasSalvas }, null, 2);
-    }
-
-    function exportarBackup() {
-        const dataStr = gerarglobaisBackupJSON();
-        const blob = new Blob([dataStr], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `bklogins_full_backup_${gerarDataHoraFormatada().replace(/[^\w]/g, '-')}.json`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-
+    function gerarglobaisBackupJSON() { return JSON.stringify({ versao: '17.8', cards: appState.cards, emails: appState.emails, dados: appState.dados, lixeira: appState.lixeira, arquivados: appState.arquivados, queimadasSalvas: appState.queimadasSalvas }, null, 2); }
+    function exportarBackup() { const blob = new Blob([gerarglobaisBackupJSON()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bklogins_backup_${Date.now()}.json`; a.click(); }
     function importarBackup(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async function(e) {
-            try {
-                mostrarStatus('⏳ Gravando backup no Banco de Dados...');
-                let data = JSON.parse(e.target.result);
-                
-                appState.cards = { ...appState.cards, ...(data.cards || {}) };
-                if (!appState.cards.filtroStatus) appState.cards.filtroStatus = 'todos';
-                appState.emails = { ...appState.emails, ...(data.emails || {}) };
-                if (!appState.emails.statusData) appState.emails.statusData = {};
-                appState.dados = { ...appState.dados, ...(data.dados || {}) };
-                appState.lixeira = data.lixeira || [];
-                appState.arquivados = data.arquivados || [];
-                appState.queimadasSalvas = data.queimadasSalvas || [];
-
-                await Promise.all([
-                    BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes),
-                    BancoDB.set(CHAVES.cards.usados, appState.cards.usados),
-                    BancoDB.set(CHAVES.cards.filtroStatus, appState.cards.filtroStatus),
-                    BancoDB.set(CHAVES.emails.lotes, appState.emails.lotes),
-                    BancoDB.set(CHAVES.emails.usados, appState.emails.usados),
-                    BancoDB.set(CHAVES.emails.status, appState.emails.status),
-                    BancoDB.set(CHAVES.emails.statusData, appState.emails.statusData),
-                    BancoDB.set(CHAVES.dados.lotes, appState.dados.lotes),
-                    BancoDB.set(CHAVES.dados.usados, appState.dados.usados),
-                    BancoDB.set(CHAVES.lixeira, appState.lixeira),
-                    BancoDB.set(CHAVES.arquivados, appState.arquivados),
-                    BancoDB.set(CHAVES.queimadasSalvas, appState.queimadasSalvas)
-                ]);
-
-                atualizarBotaoFiltroVisual('cards');
-                atualizarBotaoFiltroVisual('emails');
-                atualizarBotaoFiltroVisual('dados');
-                renderizarTodosLotes('cards'); renderizarTodosLotes('emails'); renderizarTodosLotes('dados');
-                renderizarLixeira(); renderizarArquivados(); renderizarQueimadasSalvas();
-                alert('✅ Backup importado com sucesso!');
-            } catch (err) { alert('❌ Erro ao ler ficheiro de backup.'); }
-            event.target.value = '';
-        };
-        reader.readAsText(file);
+        const f = event.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = async (e) => {
+            const d = JSON.parse(e.target.result);
+            appState = { ...appState, ...d };
+            await Promise.all([
+                BancoDB.set(CHAVES.cards.lotes, appState.cards.lotes),
+                BancoDB.set(CHAVES.emails.lotes, appState.emails.lotes),
+                BancoDB.set(CHAVES.dados.lotes, appState.dados.lotes),
+                BancoDB.set(CHAVES.queimadasSalvas, appState.queimadasSalvas)
+            ]);
+            renderizarTodosLotes('cards'); renderizarTodosLotes('emails'); renderizarTodosLotes('dados'); renderizarQueimadasSalvas();
+            alert('✅ Backup importado!');
+        }; r.readAsText(f);
     }
-
-    function enviarTelegramManual() {
-        salvarConfiguracoesBackup();
-        const token = document.getElementById('cfgTelegramToken').value.trim(), chatId = document.getElementById('cfgTelegramChatId').value.trim();
-        if (!token || !chatId) { alert('⚠️ Preencha Token e Chat ID.'); return; }
-        const blob = new Blob([gerarglobaisBackupJSON()], { type: 'application/json' });
-        const formData = new FormData();
-        formData.append('chat_id', chatId); formData.append('caption', `📦 *Backup bklogins v17.7*\n📅 Data: ${new Date().toLocaleString('pt-BR')}`); formData.append('parse_mode', 'Markdown'); formData.append('document', blob, `bklogins_backup_${Date.now()}.json`);
-        mostrarStatus('⏳ Enviando para o Telegram...');
-        fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: formData })
-        .then(res => res.json()).then(d => d.ok ? alert('✅ Enviado!') : alert('❌ Erro: ' + d.description)).catch(() => alert('❌ Erro de conexão.'));
-    }
-
-    function enviarEmailManual() {
-        salvarConfiguracoesBackup();
-        const emailPara = document.getElementById('cfgGmailPara').value.trim();
-        if (!emailPara) { alert('⚠️ Preencha o e-mail de destino.'); return; }
-        mostrarStatus('⏳ Enviando e-mail...');
-        fetch(`https://formsubmit.co/ajax/${emailPara}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ _subject: `📦 Backup bklogins - ${new Date().toLocaleDateString('pt-BR')}`, message: "Backup em anexo:", backup_dados: gerarglobaisBackupJSON() }) })
-        .then(res => res.json()).then(() => alert('✅ E-mail enviado!')).catch(() => alert('❌ Erro ao enviar e-mail.'));
-    }
-</script>
-
-<script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
-    }
+    function enviarTelegramManual() { salvarConfiguracoesBackup(); const t = document.getElementById('cfgTelegramToken').value.trim(), c = document.getElementById('cfgTelegramChatId').value.trim(); if (!t || !c) return; const fd = new FormData(); fd.append('chat_id', c); fd.append('document', new Blob([gerarglobaisBackupJSON()]), 'backup.json'); fetch(`https://api.telegram.org/bot${t}/sendDocument`, { method: 'POST', body: fd }); }
+    function enviarEmailManual() { salvarConfiguracoesBackup(); const em = document.getElementById('cfgGmailPara').value.trim(); if (!em) return; fetch(`https://formsubmit.co/ajax/${em}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ backup: gerarglobaisBackupJSON() }) }); }
 </script>
 </body>
 </html>
